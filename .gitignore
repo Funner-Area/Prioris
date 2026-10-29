@@ -47,3 +47,5 @@ phpunit.phar
 
 # ignore local file
 *.local
+
+# TEST
