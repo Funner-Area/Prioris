@@ -44,9 +44,8 @@ class m261104_135355_permissions_form_clinico extends Migration
      */
     public function safeDown()
     {
-        echo "m261104_135355_permissions_form_clinico cannot be reverted.\n";
-
-        return false;
+        $auth = Yii::$app->authManager;
+        $auth->removeAll();
     }
 
     /*
