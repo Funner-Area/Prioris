@@ -60,7 +60,16 @@ class SignupForm extends Model
          * return $user->save() && $this->sendEmail($user);
          */
         $user->status = User::STATUS_ACTIVE;
-        return $user->save();
+
+        if(!$user->save()){
+            return false;
+        }
+
+        $auth = Yii::$app->authManager;
+        $utenteRole = $auth->getRole('utente');
+        $auth->assign($utenteRole, $user->id);
+
+        return true;
     }
 
     /**
