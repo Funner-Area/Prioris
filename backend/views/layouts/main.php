@@ -39,7 +39,12 @@ AppAsset::register($this);
     ];
     if (Yii::$app->user->isGuest) {
         $menuItems[] = ['label' => 'Login', 'url' => ['/site/login']];
-    }     
+    }
+
+    if(Yii::$app->user->can('acessoBackOffice')){
+        $menuItems[] = ['label' => 'Gestão Utilizadores', 'url' => ['/user/index']];
+    }
+
     echo Nav::widget([
         'options' => ['class' => 'navbar-nav me-auto mb-2 mb-md-0'],
         'items' => $menuItems,

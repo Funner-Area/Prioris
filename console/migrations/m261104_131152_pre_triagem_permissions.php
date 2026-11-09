@@ -13,9 +13,9 @@ class m261104_131152_pre_triagem_permissions extends Migration
 
 
         //PERM Pré-triagens
-        $createPreTriagem = $auth->getPermission('createPreTriagem');
-        $viewPreTriagem = $auth->getPermission('viewPreTriagem');
-        $deletePreTriagem = $auth->getPermission('deletePreTriagem');
+        $createPreTriagem = $auth->createPermission('createPreTriagem');
+        $viewPreTriagem = $auth->createPermission('viewPreTriagem');
+        $deletePreTriagem = $auth->createPermission('deletePreTriagem');
 
         //ADD Perm
         $auth->add($createPreTriagem);

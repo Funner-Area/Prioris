@@ -57,6 +57,11 @@ class User extends ActiveRecord implements IdentityInterface
         ];
     }
 
+    public function delete(){
+        $this->status = 0;
+        return $this->save();
+    }
+
     /**
      * {@inheritdoc}
      */

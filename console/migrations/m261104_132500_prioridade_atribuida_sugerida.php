@@ -12,10 +12,10 @@ class m261104_132500_prioridade_atribuida_sugerida extends Migration
         $auth = \Yii::$app->authManager;
 
         //CRIANDO PERMISSOES
-        $createPrioridade = $auth->getPermission('createPrioridade');
-        $viewPrioridade = $auth->getPermission('viewPrioridade');
-        $desativarPrioridade = $auth->getPermission('deletePrioridade');
-        $updatePrioridade = $auth->getPermission('updatePrioridade');
+        $createPrioridade = $auth->createPermission('createPrioridade');
+        $viewPrioridade = $auth->createPermission('viewPrioridade');
+        $desativarPrioridade = $auth->createPermission('deletePrioridade');
+        $updatePrioridade = $auth->createPermission('updatePrioridade');
 
         //ADICIONANDO PERMISSOES
         $auth->add($createPrioridade);
