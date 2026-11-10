@@ -96,3 +96,12 @@ a.desc:after {
 {
     text-decoration: none;
 }
+
+.navbar .navbar-nav {
+    flex-wrap: nowrap;
+}
+
+/* o widget Nav põe o .active no <a class="nav-link">; o template só pintava o .nav-item.active */
+.navbar-light .navbar-nav .nav-link.active {
+    color: var(--bs-primary);
+}

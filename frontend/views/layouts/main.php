@@ -7,6 +7,8 @@ use common\widgets\Alert;
 use frontend\assets\AppAsset;
 use yii\bootstrap5\Breadcrumbs;
 use yii\bootstrap5\Html;
+use yii\bootstrap5\Nav;
+use yii\bootstrap5\NavBar;
 
 AppAsset::register($this);
 
@@ -63,39 +65,48 @@ $route = Yii::$app->controller->route;
         </div>
         <!-- Topbar End -->
 
-        <!-- Navbar Start (template LifeSure) -->
+        <!-- Navbar Start (template LifeSure, com o widget NavBar do Yii2) -->
         <div class="container-fluid nav-bar px-0 px-lg-4 py-lg-0">
             <div class="container">
-                <nav class="navbar navbar-expand-lg navbar-light">
-                    <a href="<?= Yii::$app->homeUrl ?>" class="navbar-brand p-0">
-                        <h1 class="text-primary mb-0"><i class="fas fa-heartbeat me-2"></i> Prioris</h1>
-                    </a>
-                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
-                        <span class="fa fa-bars"></span>
-                    </button>
-                    <div class="collapse navbar-collapse" id="navbarCollapse">
-                        <div class="navbar-nav mx-0 mx-lg-auto">
-                            <?= Html::a('Home', ['/site/index'], ['class' => 'nav-item nav-link' . ($route === 'site/index' ? ' active' : '')]) ?>
-                            <?= Html::a('About', ['/site/about'], ['class' => 'nav-item nav-link' . ($route === 'site/about' ? ' active' : '')]) ?>
-                            <?= Html::a('Contact', ['/site/contact'], ['class' => 'nav-item nav-link' . ($route === 'site/contact' ? ' active' : '')]) ?>
-                            <?php if (Yii::$app->user->isGuest): ?>
-                                <?= Html::a('Signup', ['/site/signup'], ['class' => 'nav-item nav-link' . ($route === 'site/signup' ? ' active' : '')]) ?>
-                            <?php endif; ?>
-                            <div class="nav-btn px-3">
-                                <?php if (Yii::$app->user->isGuest): ?>
-                                    <?= Html::a('Login', ['/site/login'], ['class' => 'btn btn-primary py-2 px-4 ms-3 flex-shrink-0']) ?>
-                                <?php else: ?>
-                                    <?= Html::beginForm(['/site/logout'], 'post', ['class' => 'd-flex']) ?>
-                                    <?= Html::submitButton(
-                                            'Logout (' . Html::encode(Yii::$app->user->identity->username) . ')',
-                                            ['class' => 'btn btn-primary py-2 px-4 ms-3 flex-shrink-0']
-                                    ) ?>
-                                    <?= Html::endForm() ?>
-                                <?php endif; ?>
-                            </div>
-                        </div>
-                    </div>
-                </nav>
+                <?php
+                NavBar::begin([
+                        'brandLabel' => '<h1 class="text-primary mb-0"><i class="fas fa-heartbeat me-2"></i> Prioris</h1>',
+                        'brandUrl' => Yii::$app->homeUrl,
+                        'brandOptions' => ['class' => 'p-0'],
+                        'options' => ['class' => 'navbar navbar-expand-lg navbar-light'],
+                        'renderInnerContainer' => false, // o template já tem o .container à volta
+                        'togglerContent' => '<span class="fa fa-bars"></span>',
+                ]);
+
+                $menuItems = [
+                        ['label' => 'Home', 'url' => ['/site/index']],
+                        ['label' => 'About', 'url' => ['/site/about']],
+                        ['label' => 'Contact', 'url' => ['/site/contact']],
+                ];
+                if (Yii::$app->user->isGuest) {
+                    $menuItems[] = ['label' => 'Signup', 'url' => ['/site/signup']];
+                }
+
+                // botão do lado direito (no template era o "Buy Pro Version")
+                if (Yii::$app->user->isGuest) {
+                    $botao = Html::a('Login', ['/site/login'], ['class' => 'btn btn-primary py-2 px-4 ms-3 flex-shrink-0']);
+                } else {
+                    $botao = Html::beginForm(['/site/logout'], 'post', ['class' => 'd-flex'])
+                            . Html::submitButton(
+                                    'Logout (' . Html::encode(Yii::$app->user->identity->username) . ')',
+                                    ['class' => 'btn btn-primary py-2 px-4 ms-3 flex-shrink-0']
+                            )
+                            . Html::endForm();
+                }
+                $menuItems[] = '<li class="nav-btn px-3">' . $botao . '</li>';
+
+                echo Nav::widget([
+                        'options' => ['class' => 'navbar-nav mx-0 mx-lg-auto'],
+                        'items' => $menuItems,
+                ]);
+
+                NavBar::end();
+                ?>
             </div>
         </div>
         <!-- Navbar End -->
