@@ -13,8 +13,20 @@ use yii\widgets\ActiveForm;
     <?php $form = ActiveForm::begin(); ?>
 
     <?= $form->field($model, 'username')->textInput() ?>
-    <?= $form->field($model, 'status')->textInput() ?>
     <?= $form->field($model, 'email')->textInput() ?>
+
+    <div class="mb-3">
+        <?= Html::label('Password', 'password', ['class' => 'form-label']) ?>
+        <?= Html::passwordInput('password', '', [
+                'id' => 'password',
+                'class' => 'form-control',
+                'required' => $model->isNewRecord, // obrigatória só ao criar
+        ]) ?>
+    </div>
+
+    <?= $form->field($model, 'status')->textInput() ?>
+
+
 
 
     <div class="form-group">
