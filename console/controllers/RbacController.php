@@ -12,6 +12,8 @@ class RbacController extends Controller{
 
         $auth = Yii::$app->authManager;
         $role = $auth->getRole($role);
+
+        $auth->revokeAll($user->id);
         $auth->assign($role, $user->getId());
 
         echo "deu bom";

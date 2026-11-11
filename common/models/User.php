@@ -25,6 +25,7 @@ use yii\web\IdentityInterface;
  */
 class User extends ActiveRecord implements IdentityInterface
 {
+    public $role;
     public const STATUS_DELETED = 0;
     public const STATUS_INACTIVE = 9;
     public const STATUS_ACTIVE = 10;
@@ -53,8 +54,10 @@ class User extends ActiveRecord implements IdentityInterface
     public function rules()
     {
         return [
-            ['status', 'default', 'value' => self::STATUS_INACTIVE],
+            ['status', 'default', 'value' => self::STATUS_ACTIVE], //alterado para sempre criar utilizadores com conta ativa
             ['status', 'in', 'range' => [self::STATUS_ACTIVE, self::STATUS_INACTIVE, self::STATUS_DELETED]],
+            ['role', 'in', 'range' => ['utente', 'medico', 'admin']],
+            ['role', 'required', 'on' => ['update', 'create']],
 
             //TIVE QUE PESQUISAR
             [['username', 'auth_key', 'password_hash', 'email'], 'required'],
@@ -69,7 +72,7 @@ class User extends ActiveRecord implements IdentityInterface
 
     public function delete(){
         $this->status = 0;
-        return $this->save();
+        return $this->save(false);
     }
 
     /**

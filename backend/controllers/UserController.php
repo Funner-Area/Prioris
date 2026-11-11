@@ -69,6 +69,8 @@ class UserController extends Controller
     public function actionCreate()
     {
         $model = new User();
+        $model->setScenario('create');
+        $auth = Yii::$app->authManager;
 
         if ($this->request->isPost) {
             $password = $this->request->post('password');
@@ -81,6 +83,7 @@ class UserController extends Controller
                     $model->generateAuthKey();
 
                     if($model->save()){
+                        $auth->assign($auth->getRole($model->role), $model->id);
                         return $this->redirect(['view', 'id' => $model->id]);
                     }
                 }
@@ -104,6 +107,11 @@ class UserController extends Controller
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
+        $model->scenario = 'update';
+        $auth = Yii::$app->authManager;
+
+        $roles = $auth->getRolesByUser($id);
+        $model->role = $roles ? array_keys($roles)[0] : null;
 
         if ($this->request->isPost && $model->load($this->request->post())) {
             $password = $this->request->post('password');
@@ -112,6 +120,10 @@ class UserController extends Controller
             }
 
             if ($model->save()) {
+                if($model->role){
+                    $auth->revokeAll($model->id);
+                    $auth->assign($auth->getRole($model->role), $model->id);
+                }
                 return $this->redirect(['view', 'id' => $model->id]);
             }
         }

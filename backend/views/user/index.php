@@ -39,7 +39,14 @@ $this->params['breadcrumbs'][] = $this->title;
                 'attribute' => 'status',
                 'label' => 'Status',
                 'value' => function(User $model){
-                    return $model->status == 10 ? 'Ativo' : 'Inativo';
+                    return $model->status == 10 ? 'Ativo' : 'Deletado';
+                }
+            ],
+            [
+                'label' => 'Role',
+                'value' => function(User $model){
+                    $roles = Yii::$app->authManager->getRolesByUser($model->id);
+                    return $roles ? array_keys($roles)[0] : '-';
                 }
             ],
             //'status',

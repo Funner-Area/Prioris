@@ -23,8 +23,11 @@ use yii\widgets\ActiveForm;
                 'required' => $model->isNewRecord, // obrigatória só ao criar
         ]) ?>
     </div>
-
-    <?= $form->field($model, 'status')->textInput() ?>
+    <?= $form->field($model, 'role')->dropDownList([
+            'utente' => 'Utente',
+            'admin' => 'Admin',
+            'medico' => 'Medico',
+    ], ['prompt' => 'Escolha a role']) ?>
 
 
 

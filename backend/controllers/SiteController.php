@@ -22,6 +22,15 @@ class SiteController extends Controller
         return [
             'access' => [
                 'class' => AccessControl::class,
+
+                'denyCallback' => function ($rule, $action) {
+                    if(Yii::$app->user->isGuest){
+                        return yii::$app->user->loginRequired();
+                    }
+                    Yii::$app->user->logout(false);
+                    return yii::$app->controller->redirect(Yii::$app->params['frontendUrl']);
+                },
+
                 'rules' => [
                     [
                         'actions' => ['login', 'error'],
