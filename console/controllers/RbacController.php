@@ -13,7 +13,7 @@ class RbacController extends Controller{
         $auth = Yii::$app->authManager;
         $role = $auth->getRole($role);
 
-        $auth->revokeAll($user->id);
+        $auth->revokeAll($user->id); //AQUI ELE SERVE PARA TIRAR AS ROLES ANTIGAS PARA DEPOIS O UTILIZADOR FICAR SÓ COM UMA ROLE
         $auth->assign($role, $user->getId());
 
         echo "deu bom";

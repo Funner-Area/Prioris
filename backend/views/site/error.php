@@ -7,7 +7,7 @@
 
 use yii\helpers\Html;
 
-$this->title = $exception->statusCode == '403' ? 'Acesso negado' : $name;
+$this->title = $exception->statusCode == '403' ? 'Acesso negado' : $name; //TRADUZ O ERRO
 
 ?>
 <div class="site-error">

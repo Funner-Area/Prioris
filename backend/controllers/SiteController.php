@@ -23,6 +23,7 @@ class SiteController extends Controller
             'access' => [
                 'class' => AccessControl::class,
 
+                //ESSE DENYCALLBACK SERVE PARA REDIRECIONAR O USER QUE NÃO TEM PERM DO BACKOFFICE PARA O FRONT
                 'denyCallback' => function ($rule, $action) {
                     if(Yii::$app->user->isGuest){
                         return yii::$app->user->loginRequired();

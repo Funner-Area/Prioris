@@ -23,11 +23,13 @@ use yii\widgets\ActiveForm;
                 'required' => $model->isNewRecord, // obrigatória só ao criar
         ]) ?>
     </div>
+
+    //CRIA UM DROPDOWN PARA ATRIBUIR ROLE AO CRIAR/EDITAR UTILIZADOR
     <?= $form->field($model, 'role')->dropDownList([
             'utente' => 'Utente',
             'admin' => 'Admin',
             'medico' => 'Medico',
-    ], ['options' => ['utente' => ['selected' => true]]]) ?>
+    ], ['options' => ['utente' => ['selected' => true]]]) ?> //AQUI AO CRIAR ELE DEIXA A ROLE DEFAULT
     </br>
 
 

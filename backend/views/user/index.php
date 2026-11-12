@@ -35,6 +35,7 @@ $this->params['breadcrumbs'][] = $this->title;
             //'password_hash',
             //'password_reset_token',
             'email:email',
+            //AQUI OS TRADUZIMOS OS STATUS AO INVES DE APARECER NUMEROS, APARECE LETRAS
             [
                 'attribute' => 'status',
                 'label' => 'Status',
@@ -42,6 +43,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     return $model->status == 10 ? 'Ativo' : 'Deletado';
                 }
             ],
+            //AQUI ELE LISTA AS ROLES DE CADA UTILIZADOR (APENAS UMA ROLE) E CASO NÃO TENHA, NA GRIDVIEW VAI APARECER "-"
             [
                 'label' => 'Role',
                 'value' => function(User $model){

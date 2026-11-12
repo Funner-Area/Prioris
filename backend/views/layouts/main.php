@@ -41,7 +41,7 @@ AppAsset::register($this);
         $menuItems[] = ['label' => 'Login', 'url' => ['/site/login']];
     }
 
-    if(Yii::$app->user->can('acessoBackOffice')){
+    if(Yii::$app->user->can('acessoBackOffice')){ //QUEM TEM ACESSO AO BACKOFFICE SERÁ REDIRECIONADO AO DASHBOARD DO BACKOFFICE
         $menuItems[] = ['label' => 'Gestão Utilizadores', 'url' => ['/user/index']];
     }
 
