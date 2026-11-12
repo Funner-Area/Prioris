@@ -2,6 +2,7 @@
 
 use yii\helpers\Html;
 use yii\widgets\DetailView;
+use common\models\User; //adicionado para o status ativo aparecer
 
 /** @var yii\web\View $this */
 /** @var common\models\User $model */
@@ -31,14 +32,21 @@ $this->params['breadcrumbs'][] = $this->title;
         'attributes' => [
             'id',
             'username',
-            'auth_key',
-            'password_hash',
-            'password_reset_token',
-            'email:email',
+            'role',
+            //'auth_key',
+            //'password_hash',
+            //'password_reset_token',
             'status',
-            'created_at',
-            'updated_at',
-            'verification_token',
+            [
+                    'attribute' => 'status',
+                    'label' => 'Status',
+                    'value' => function(User $model){
+                        return $model->status == 10 ? 'Ativo' : 'Deletado';
+                    }
+            ],
+            //'created_at',
+            //'updated_at',
+            //'verification_token',
         ],
     ]) ?>
 

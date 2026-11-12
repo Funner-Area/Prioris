@@ -27,7 +27,8 @@ use yii\widgets\ActiveForm;
             'utente' => 'Utente',
             'admin' => 'Admin',
             'medico' => 'Medico',
-    ], ['prompt' => 'Escolha a role']) ?>
+    ], ['options' => ['utente' => ['selected' => true]]]) ?>
+    </br>
 
 
 
@@ -35,6 +36,14 @@ use yii\widgets\ActiveForm;
     <div class="form-group">
         <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>
     </div>
+    <br>
+    <?= Html::a('Delete', ['delete', 'id' => $model->id], [
+            'class' => 'btn btn-danger',
+            'data' => [
+                    'confirm' => 'Tem certeza que quer deletar este utilizador?',
+                    'method' => 'post',
+            ],
+    ]) ?>
 
     <?php ActiveForm::end(); ?>
 

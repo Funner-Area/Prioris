@@ -56,8 +56,16 @@ class UserController extends Controller
      */
     public function actionView($id)
     {
+
+
+        $model = $this->findModel($id);
+
+        $auth = Yii::$app->authManager;
+        $roles = $auth->getRolesByUser($model->id);
+        $model->role = !empty($roles) ? key($roles) : null;
+
         return $this->render('view', [
-            'model' => $this->findModel($id),
+            'model' => $model,
         ]);
     }
 
