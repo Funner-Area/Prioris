@@ -36,7 +36,7 @@ $this->params['breadcrumbs'][] = $this->title;
             //'auth_key',
             //'password_hash',
             //'password_reset_token',
-            'status',
+            //'status',
             [
                     'attribute' => 'status',
                     'label' => 'Status',

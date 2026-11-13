@@ -24,12 +24,12 @@ use yii\widgets\ActiveForm;
         ]) ?>
     </div>
 
-    //CRIA UM DROPDOWN PARA ATRIBUIR ROLE AO CRIAR/EDITAR UTILIZADOR
+    <!--CRIA UM DROPDOWN PARA ATRIBUIR ROLE AO CRIAR/EDITAR UTILIZADOR -->
     <?= $form->field($model, 'role')->dropDownList([
             'utente' => 'Utente',
             'admin' => 'Admin',
             'medico' => 'Medico',
-    ], ['options' => ['utente' => ['selected' => true]]]) ?> //AQUI AO CRIAR ELE DEIXA A ROLE DEFAULT
+    ], ['options' => ['utente' => ['selected' => true]]]) ?> <!--AQUI AO CRIAR ELE DEIXA A ROLE DEFAULT-->
     </br>
 
 
