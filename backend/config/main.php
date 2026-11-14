@@ -14,6 +14,19 @@ return [
     'bootstrap' => ['log'],
     'modules' => [],
     'components' => [
+        'assetManager' => [
+                'bundles' => [
+                    'yii\bootstrap5\BootstrapAsset' => [
+                        'css' => [],
+                    ],
+                    'yii\bootstrap5\BootstrapPluginAsset' => [
+                        'js' => [],
+                    ],
+                    'dmstr\web\AdminLteAsset' => [
+                        'skin' => 'skin-blue',
+                    ]
+                ],
+        ],
         'request' => [
             'csrfParam' => '_csrf-backend',
         ],
