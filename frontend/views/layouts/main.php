@@ -89,11 +89,16 @@ $route = Yii::$app->controller->route;
                     if(Yii::$app->user->can('utente')){
                         $menuItems[] = ['label' => 'Nova triagem', 'url' => '#'];
                         $menuItems[] = ['label' => 'O meu histórico', 'url' => '#'];
+                        $menuItems[] = ['label' => 'Notificações', 'url' => '#'];
+                        $menuItems[] = ['label' => 'Meu Perfil', 'url' => '#'];
                     }
                     if(Yii::$app->user->can('medico')){
                         $menuItems[] = ['label' => 'Pré-triagens por confirmar', 'url' => '#'];
                         $menuItems[] = ['label' => 'Fila de atendimento', 'url' => '#'];
                         $menuItems[] = ['label' => 'Atendimentos', 'url' => '#'];
+                    }
+                    if(Yii::$app->user->can('admin')){
+                        $menuItems[] = ['label' => 'Back-Office', 'url' => '/backend/web/index.php'];
                     }
                 }
                 // botão do lado direito (no template era o "Buy Pro Version")
