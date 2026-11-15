@@ -33,12 +33,13 @@ use common\models\User;
     ])?>
 
 
-
-    <?= $form->field($model, 'status')->dropDownList([
-            User::STATUS_ACTIVE => 'Ativo',
-            User::STATUS_INACTIVE => 'Inativo',
-            User::STATUS_DELETED => 'Deletado'
-    ])?>
+    <?php if(!$model->isNewRecord): ?>
+        <?= $form->field($model, 'status')->dropDownList([
+                User::STATUS_ACTIVE => 'Ativo',
+                User::STATUS_INACTIVE => 'Inativo',
+                User::STATUS_DELETED => 'Deletado'
+        ])?>
+    <?php endif; ?>
 
     <div class="form-group">
         <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>
