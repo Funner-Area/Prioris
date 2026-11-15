@@ -85,8 +85,17 @@ $route = Yii::$app->controller->route;
                 ];
                 if (Yii::$app->user->isGuest) {
                     $menuItems[] = ['label' => 'Signup', 'url' => ['/site/signup']];
+                } else {
+                    if(Yii::$app->user->can('utente')){
+                        $menuItems[] = ['label' => 'Nova triagem', 'url' => '#'];
+                        $menuItems[] = ['label' => 'O meu histórico', 'url' => '#'];
+                    }
+                    if(Yii::$app->user->can('medico')){
+                        $menuItems[] = ['label' => 'Pré-triagens por confirmar', 'url' => '#'];
+                        $menuItems[] = ['label' => 'Fila de atendimento', 'url' => '#'];
+                        $menuItems[] = ['label' => 'Atendimentos', 'url' => '#'];
+                    }
                 }
-
                 // botão do lado direito (no template era o "Buy Pro Version")
                 if (Yii::$app->user->isGuest) {
                     $botao = Html::a('Login', ['/site/login'], ['class' => 'btn btn-primary py-2 px-4 ms-3 flex-shrink-0']);
