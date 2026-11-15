@@ -43,6 +43,7 @@ class SiteController extends Controller
                         'roles' => ['@'],
                     ],
                     [
+                        //aceita a entrada da role que tem o "acessoBackOffice"
                         'actions' => ['index'],
                         'allow' => true,
                         'roles' => ['acessoBackOffice'],

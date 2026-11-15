@@ -13,9 +13,9 @@ class m261104_134254_permissions_atentimento extends Migration
 
 
         //CRIANDO PERMISSOES
-        $createAtendimento = $auth->createPermission('$createAtendimento');
-        $viewAtendimento = $auth->createPermission('$viewAtendimento');
-        $updateAtendimento = $auth->createPermission('$updateAtendimento');
+        $createAtendimento = $auth->createPermission('createAtendimento');
+        $viewAtendimento = $auth->createPermission('viewAtendimento');
+        $updateAtendimento = $auth->createPermission('updateAtendimento');
 
         //ADICIONANDO PERMISSOES
         $auth->add($createAtendimento);

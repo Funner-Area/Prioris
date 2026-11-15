@@ -148,6 +148,8 @@ class UserController extends Controller
      * @return \yii\web\Response
      * @throws NotFoundHttpException if the model cannot be found
      */
+
+    //o softdelete ta no model em si
     public function actionDelete($id)
     {
         $this->findModel($id)->delete();
