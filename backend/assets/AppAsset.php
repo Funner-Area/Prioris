@@ -18,6 +18,7 @@ class AppAsset extends AssetBundle
     ];
     public $depends = [
         'yii\web\YiiAsset',
+        // o bootstrap3 (o adminlte 2 não funciona com o bootstrap 5)
         'yii\bootstrap\BootstrapAsset',
     ];
 }

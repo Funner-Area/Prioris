@@ -1,5 +1,5 @@
 <?php
-
+// layout do adminte (copiado das example-views do dmstr). original em main.php.bak
 $params = array_merge(
     require __DIR__ . '/../../common/config/params.php',
     require __DIR__ . '/../../common/config/params-local.php',
@@ -14,8 +14,10 @@ return [
     'bootstrap' => ['log'],
     'modules' => [],
     'components' => [
+        //desliga o bt5 no backend para não entrar em conflito com bt3 do adminlte
         'assetManager' => [
                 'bundles' => [
+
                     'yii\bootstrap5\BootstrapAsset' => [
                         'css' => [],
                     ],

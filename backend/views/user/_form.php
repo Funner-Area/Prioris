@@ -2,6 +2,7 @@
 
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
+use common\models\User;
 
 /** @var yii\web\View $this */
 /** @var common\models\User $model */
@@ -24,28 +25,25 @@ use yii\widgets\ActiveForm;
         ]) ?>
     </div>
 
-    <!--CRIA UM DROPDOWN PARA ATRIBUIR ROLE AO CRIAR/EDITAR UTILIZADOR -->
+    <!--CRIA UM DROPDOWN PARA ATRIBUIR ROLE AO CRIAR/EDITAR UTILIZADOR-->
     <?= $form->field($model, 'role')->dropDownList([
             'utente' => 'Utente',
             'admin' => 'Admin',
             'medico' => 'Medico',
-    ], ['options' => ['utente' => ['selected' => true]]]) ?> <!--AQUI AO CRIAR ELE DEIXA A ROLE DEFAULT-->
-    </br>
+    ])?>
 
 
 
+    <?= $form->field($model, 'status')->dropDownList([
+            User::STATUS_ACTIVE => 'Ativo',
+            User::STATUS_INACTIVE => 'Inativo',
+            User::STATUS_DELETED => 'Deletado'
+    ])?>
 
     <div class="form-group">
         <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>
     </div>
     <br>
-    <?= Html::a('Delete', ['delete', 'id' => $model->id], [
-            'class' => 'btn btn-danger',
-            'data' => [
-                    'confirm' => 'Tem certeza que quer deletar este utilizador?',
-                    'method' => 'post',
-            ],
-    ]) ?>
 
     <?php ActiveForm::end(); ?>
 

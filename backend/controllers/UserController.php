@@ -78,6 +78,10 @@ class UserController extends Controller
     {
         $model = new User();
         $model->setScenario('create');
+
+        $model->status = User::STATUS_ACTIVE;
+        $model->role = 'utente';
+
         $auth = Yii::$app->authManager;
 
         if ($this->request->isPost) {
