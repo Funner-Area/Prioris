@@ -30,8 +30,9 @@ $this->params['breadcrumbs'][] = $this->title;
     <?= DetailView::widget([
         'model' => $model,
         'attributes' => [
-            'id',
+            //'id',
             'username',
+            'email',
             'role',
             //'auth_key',
             //'password_hash',
@@ -41,7 +42,14 @@ $this->params['breadcrumbs'][] = $this->title;
                     'attribute' => 'status',
                     'label' => 'Status',
                     'value' => function(User $model){
-                        return $model->status == 10 ? 'Ativo' : 'Deletado';
+                        //return $model->status == 10 ? 'Ativo' : 'Deletado';
+                        if($model->status == 10){
+                            return 'Ativo';
+                        } elseif ($model->status == 0){
+                            return 'Deletado';
+                        } else {
+                            return 'Inativo';
+                        }
                     }
             ],
             //'created_at',
