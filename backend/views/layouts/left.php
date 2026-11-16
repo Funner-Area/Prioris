@@ -1,3 +1,6 @@
+<?php
+use yii\helpers\Html;
+?>
 <aside class="main-sidebar">
 
     <section class="sidebar">
@@ -5,11 +8,11 @@
         <!-- Sidebar user panel -->
         <div class="user-panel">
             <div class="pull-left image">
-                <img src="<?= $directoryAsset ?>/img/user2-160x160.jpg" class="img-circle" alt="User Image"/>
+                <img src="<?= $directoryAsset?>/img/user2-160x160.jpg" class="img-circle" alt="User Image"/>
             </div>
             <div class="pull-left info">
-                <p>Alexander Pierce</p>
-
+                <!-- MUDANÇA LATERAL ESQUERDO (NICK)-->
+                <p> <?=Html::encode(Yii::$app->user->identity->username)?> </p>
                 <a href="#"><i class="fa fa-circle text-success"></i> Online</a>
             </div>
         </div>
@@ -35,6 +38,7 @@
                     ['label' => 'Debug', 'icon' => 'dashboard', 'url' => ['/debug']],
                     ['label' => 'Gestão de Utilizadores', 'icon' => 'users', 'url' => ['/user/index']],
                     ['label' => 'Login', 'url' => ['site/login'], 'visible' => Yii::$app->user->isGuest],
+                    /*
                     [
                         'label' => 'Some tools',
                         'icon' => 'share',
@@ -61,10 +65,9 @@
                             ],
                         ],
                     ],
+                    */
                 ],
             ]
         ) ?>
-
     </section>
-
 </aside>
