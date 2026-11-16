@@ -33,7 +33,7 @@ use common\models\User;
     ])?>
 
 
-    <?php if(!$model->isNewRecord): ?>
+    <?php if(!$model->isNewRecord): ?> <!-- isso aqui aparece quando NAO está criando  -->
         <?= $form->field($model, 'status')->dropDownList([
                 User::STATUS_ACTIVE => 'Ativo',
                 User::STATUS_INACTIVE => 'Inativo',

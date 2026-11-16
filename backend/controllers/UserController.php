@@ -79,8 +79,8 @@ class UserController extends Controller
         $model = new User();
         $model->setScenario('create');
 
-        $model->status = User::STATUS_ACTIVE;
-        $model->role = 'utente';
+        $model->status = User::STATUS_ACTIVE; //PARA FICAREM PRE-DEFINIDOS NO DROPDOWN
+        $model->role = 'utente'; //PARA FICAREM PRE-DEFINIDOS NO DROPDOWN
 
         $auth = Yii::$app->authManager;
 
