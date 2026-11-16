@@ -29,43 +29,38 @@ use yii\helpers\Html;
         </form>
         <!-- /.search form -->
 
+
         <?= dmstr\widgets\Menu::widget(
             [
-                'options' => ['class' => 'sidebar-menu tree', 'data-widget'=> 'tree'],
+                'options' => [
+                    'class' => 'sidebar-menu tree',
+                    'data-widget' => 'tree'
+                ],
                 'items' => [
                     ['label' => 'Menu Yii2', 'options' => ['class' => 'header']],
                     ['label' => 'Gii', 'icon' => 'file-code-o', 'url' => ['/gii']],
                     ['label' => 'Debug', 'icon' => 'dashboard', 'url' => ['/debug']],
                     ['label' => 'Gestão de Utilizadores', 'icon' => 'users', 'url' => ['/user/index']],
-                    ['label' => 'Login', 'url' => ['site/login'], 'visible' => Yii::$app->user->isGuest],
-                    /*
+                    ['label' => 'Gestão de Notificações', 'icon' => 'users', 'url' => ['#']],
+                    ['label' => 'Gestão de Salas', 'icon' => 'users', 'url' => ['#']],
+
                     [
-                        'label' => 'Some tools',
+                        'label' => 'Gestão de Fluxograma',
                         'icon' => 'share',
                         'url' => '#',
                         'items' => [
-                            ['label' => 'Gii', 'icon' => 'file-code-o', 'url' => ['/gii'],],
-                            ['label' => 'Debug', 'icon' => 'dashboard', 'url' => ['/debug'],],
                             [
-                                'label' => 'Level One',
-                                'icon' => 'circle-o',
-                                'url' => '#',
-                                'items' => [
-                                    ['label' => 'Level Two', 'icon' => 'circle-o', 'url' => '#',],
-                                    [
-                                        'label' => 'Level Two',
-                                        'icon' => 'circle-o',
-                                        'url' => '#',
-                                        'items' => [
-                                            ['label' => 'Level Three', 'icon' => 'circle-o', 'url' => '#',],
-                                            ['label' => 'Level Three', 'icon' => 'circle-o', 'url' => '#',],
-                                        ],
-                                    ],
-                                ],
+                                'label' => 'Gestão de Perguntas/Respostas',
+                                'icon' => 'file-code-o',
                             ],
                         ],
                     ],
-                    */
+
+                    [
+                        'label' => 'Login',
+                        'url' => ['site/login'],
+                        'visible' => Yii::$app->user->isGuest
+                    ],
                 ],
             ]
         ) ?>
