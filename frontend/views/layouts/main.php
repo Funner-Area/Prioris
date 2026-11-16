@@ -98,7 +98,7 @@ $route = Yii::$app->controller->route;
                         $menuItems[] = ['label' => 'Atendimentos', 'url' => '#'];
                     }
                     if(Yii::$app->user->can('admin')){
-                        $menuItems[] = ['label' => 'Back-Office', 'url' => '/backend/web/index.php'];
+                        $menuItems[] = ['label' => 'Back-Office', 'url' => '/Prioris/backend/web/index.php'];
                     }
                 }
                 // botão do lado direito (no template era o "Buy Pro Version")
