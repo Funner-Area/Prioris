@@ -52,6 +52,7 @@ use yii\helpers\Html;
                             [
                                 'label' => 'Gestão de Perguntas/Respostas',
                                 'icon' => 'file-code-o',
+                                'url' => ['#'],
                             ],
                         ],
                     ],
