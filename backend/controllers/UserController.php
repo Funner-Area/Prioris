@@ -110,7 +110,7 @@ class UserController extends Controller
     }
 
     /**
-     * Updates an existing User model.
+     * Updates an existing User model
      * If update is successful, the browser will be redirected to the 'view' page.
      * @param int $id
      * @return string|\yii\web\Response
@@ -118,6 +118,11 @@ class UserController extends Controller
      */
     public function actionUpdate($id)
     {
+        if($id == Yii::$app->user->id){ //compara o id do user que vamos alterar com o nosso, se for igual ao nosso, dará erro
+            Yii::$app->getSession()->setFlash('error', 'Não pode se editar');
+            return $this->redirect(['index']);
+        }
+
         $model = $this->findModel($id);
         //aqui define as regras do update
         $model->scenario = 'update';

@@ -24,6 +24,7 @@ $this->params['breadcrumbs'][] = $this->title;
     <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
 
     <?= GridView::widget([
+
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
         'columns' => [
@@ -59,7 +60,16 @@ $this->params['breadcrumbs'][] = $this->title;
                 'class' => ActionColumn::className(),
                 'urlCreator' => function ($action, User $model, $key, $index, $column) {
                     return Url::toRoute([$action, 'id' => $model->id]);
-                 }
+                },
+
+                 'visibleButtons' => [
+                     'update' => function(User $model){
+                         return $model->id != Yii::$app->user->id; //se o user q clicamos for igual ao nosso, o botão some
+                     },
+                     'delete' => function(User $model){
+                        return $model->id != Yii::$app->user->id;
+                     }
+                 ]
             ],
         ],
     ]); ?>
