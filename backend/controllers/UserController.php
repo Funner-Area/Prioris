@@ -156,8 +156,12 @@ class UserController extends Controller
     //o softdelete ta no model em si
     public function actionDelete($id)
     {
-        $this->findModel($id)->delete();
 
+        if($id == Yii::$app->user->id){
+            Yii::$app->getSession()->setFlash('error', 'Não pode se deletar');
+            return $this->redirect(['index']);
+        }
+        $this->findModel($id)->delete();
         return $this->redirect(['index']);
     }
 
