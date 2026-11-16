@@ -119,23 +119,29 @@ class UserController extends Controller
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
+        //aqui define as regras do update
         $model->scenario = 'update';
         $auth = Yii::$app->authManager;
+
 
         $roles = $auth->getRolesByUser($id);
         $model->role = $roles ? array_keys($roles)[0] : null;
 
         if ($this->request->isPost && $model->load($this->request->post())) {
             $password = $this->request->post('password');
+            //se tiver vazio ele mantém a password
             if (!empty($password)) {
                 $model->setPassword($password);
             }
 
             if ($model->save()) {
+                //aqui pega o que escolhemos na dropdown, tira todas os roles que tinha e da uma role nova
                 if($model->role){
                     $auth->revokeAll($model->id);
                     $auth->assign($auth->getRole($model->role), $model->id);
                 }
+
+                //manda para paginas de detalhes do utilizador
                 return $this->redirect(['view', 'id' => $model->id]);
             }
         }
@@ -157,7 +163,7 @@ class UserController extends Controller
     public function actionDelete($id)
     {
 
-        if($id == Yii::$app->user->id){
+        if($id == Yii::$app->user->id){ //compara o id do user que vamos deletar com o nosso, se for igual ao nosso, dará erro
             Yii::$app->getSession()->setFlash('error', 'Não pode se deletar');
             return $this->redirect(['index']);
         }
