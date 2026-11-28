@@ -111,9 +111,11 @@ class SalaController extends Controller
      */
     public function actionDelete($id)
     {
-        $this->findModel($id)->delete();
+      $model = $this->findModel(id);
+      $model->ativa = 0;
+      $model->save(false);
 
-        return $this->redirect(['index']);
+      return $this->redirect(['index']);
     }
 
     /**
