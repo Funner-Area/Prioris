@@ -3,6 +3,7 @@
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 
+
 /** @var yii\web\View $this */
 /** @var common\models\Fluxograma $model */
 /** @var yii\widgets\ActiveForm $form */
@@ -26,11 +27,3 @@ use yii\widgets\ActiveForm;
 
 </div>
 
-<h3>Perguntas</h3>
-
-<p>
-    <?= HTML::a('+ Adicionar pergunta',
-        ['pergunta/create', 'id_fluxograma' => $model->id],
-        ['class' => 'btn btn-success']
-    )?>
-</p>

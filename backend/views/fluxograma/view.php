@@ -2,6 +2,7 @@
 
 use yii\helpers\Html;
 use yii\widgets\DetailView;
+use yii\grid\GridView;
 
 /** @var yii\web\View $this */
 /** @var common\models\Fluxograma $model */
@@ -12,6 +13,7 @@ $this->params['breadcrumbs'][] = $this->title;
 \yii\web\YiiAsset::register($this);
 ?>
 <div class="fluxograma-view">
+
 
     <h1><?= Html::encode($this->title) ?></h1>
 
@@ -37,4 +39,26 @@ $this->params['breadcrumbs'][] = $this->title;
         ],
     ]) ?>
 
+    <h3>Perguntas</h3>
+
+    <p>
+        <?= HTML::a('Adicionar pergunta',
+            ['pergunta/create', 'id_fluxograma' => $model->id],
+            ['class' => 'btn btn-success']
+        )?>
+    </p>
+
+    <?= GridView::widget([
+      'dataProvider' => $perguntas,
+      'columns' => [
+        'ordem',
+        'texto',
+        'obrigatoria:boolean',
+        'ativo:boolean',
+        [
+          'class' => 'yii\grid\ActionColumn',
+          'controller' => 'pergunta',
+        ],
+      ],
+    ])?>
 </div>

@@ -7,6 +7,8 @@ use backend\models\PerguntaSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use yii\data\ActiveDataProvider;
+use common\models\OpcaoResposta;
 
 /**
  * PerguntaController implements the CRUD actions for Pergunta model.
@@ -55,8 +57,16 @@ class PerguntaController extends Controller
      */
     public function actionView($id)
     {
+        $model = $this->findModel($id);
+        
+        $opcoes = new ActiveDataProvider([
+          'query' => OpcaoResposta::find()->where(['id_pergunta' => $id]),
+          'pagination' => false,
+        ]);
+
         return $this->render('view', [
-            'model' => $this->findModel($id),
+          'model' => $this->findModel($id),
+          'opcoes' => $opcoes,
         ]);
     }
 
@@ -65,9 +75,12 @@ class PerguntaController extends Controller
      * If creation is successful, the browser will be redirected to the 'view' page.
      * @return string|\yii\web\Response
      */
-    public function actionCreate()
+    public function actionCreate($id_fluxograma)
     {
-        $model = new Pergunta();
+      $model = new Pergunta();
+      $model->id_fluxograma = $id_fluxograma;
+
+      $model->ordem = (int) Pergunta::find()->where(['id_fluxograma' => $id_fluxograma])->max('ordem') + 1;
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
@@ -94,7 +107,7 @@ class PerguntaController extends Controller
         $model = $this->findModel($id);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id]);
+            return $this->redirect(['fluxograma/view', 'id' => $model->id_fluxograma]);
         }
 
         return $this->render('update', [
@@ -111,9 +124,10 @@ class PerguntaController extends Controller
      */
     public function actionDelete($id)
     {
-        $this->findModel($id)->delete();
-
-        return $this->redirect(['index']);
+        $model = $this->findModel($id);
+        $model->ativo = 0;
+        $model->save(false);
+        return $this->redirect(['fluxograma/view', 'id' => $model->id_fluxograma]);
     }
 
     /**

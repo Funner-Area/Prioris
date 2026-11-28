@@ -2,6 +2,7 @@
 
 use yii\helpers\Html;
 use yii\widgets\DetailView;
+use yii\grid\GridView;
 
 /** @var yii\web\View $this */
 /** @var common\models\Pergunta $model */
@@ -11,6 +12,13 @@ $this->params['breadcrumbs'][] = ['label' => 'Perguntas', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 \yii\web\YiiAsset::register($this);
 ?>
+<p>
+  <?= Html::a('Voltar ao fluxograma',
+      ['fluxograma/view', 'id' => $model->id_fluxograma],
+      ['class' => 'btn btn-default']
+  )?>
+
+</p>
 <div class="pergunta-view">
 
     <h1><?= Html::encode($this->title) ?></h1>
@@ -37,5 +45,31 @@ $this->params['breadcrumbs'][] = $this->title;
             'ativo',
         ],
     ]) ?>
+
+    <?= GridView::widget([
+    'dataProvider' => $opcoes,
+    'columns' => [
+        'texto',
+        'pontuacao',
+        'alerta_grave:boolean',
+        [
+            'attribute' => 'id_pergunta_seguinte',
+            'label' => 'Salta para',
+            'value' => function ($opcao) {
+                $seguinte = $opcao->perguntaSeguinte;
+
+                if ($seguinte === null) {
+                    return '(segue a ordem)';
+                }
+                return $seguinte->ordem . '. ' . $seguinte->texto;
+            },
+        ],
+        'ativa:boolean',
+        [
+            'class' => 'yii\grid\ActionColumn',
+            'controller' => 'opcao-resposta',
+        ],
+    ],
+]) ?>
 
 </div>

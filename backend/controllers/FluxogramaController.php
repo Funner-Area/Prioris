@@ -58,20 +58,20 @@ class FluxogramaController extends Controller
      */
     public function actionView($id)
     {
-    
+
         $model = $this->findModel($id);
 
         $perguntas = new ActiveDataProvider([
           'query' => Pergunta::find()
             ->where(['id_fluxograma' => $id])
             ->orderBy('ordem'),
-          
+
           'pagination' => false,
         ]);
-        
+
         return $this->render('view', [
           'model' => $model,
-          'perguntas' => $perguntas,       
+          'perguntas' => $perguntas,
         ]);
     }
 
@@ -127,7 +127,7 @@ class FluxogramaController extends Controller
      */
     public function actionDelete($id)
     {
-      $model = $this->findModel();
+      $model = $this->findModel($id);
       $model->ativo = 0;
       $model->save(false);
 

@@ -12,15 +12,13 @@ use yii\widgets\ActiveForm;
 
     <?php $form = ActiveForm::begin(); ?>
 
-    <?= $form->field($model, 'id_fluxograma')->textInput() ?>
-
-    <?= $form->field($model, 'texto')->textarea(['rows' => 6]) ?>
+    <?= $form->field($model, 'texto')->textarea(['rows' => 3]) ?>
 
     <?= $form->field($model, 'ordem')->textInput() ?>
 
     <?= $form->field($model, 'obrigatoria')->textInput() ?>
 
-    <?= $form->field($model, 'ativo')->textInput() ?>
+    <?= $form->field($model, 'ativo')->checkbox() ?>
 
     <div class="form-group">
         <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>
