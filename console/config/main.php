@@ -20,6 +20,10 @@ return [
         'fixture' => [
             'class' => \yii\console\controllers\FixtureController::class,
             'namespace' => 'common\fixtures',
+            'migrationPath' => [
+              '@console/migrations',
+              '@yii/rbac/migrations'
+            ],
           ],
     ],
     'components' => [
