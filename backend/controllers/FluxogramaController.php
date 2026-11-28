@@ -7,6 +7,9 @@ use backend\models\FluxogramaSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use yii\data\ActiveDataProvider;
+use common\models\Pergunta;
+
 
 /**
  * FluxogramaController implements the CRUD actions for Fluxograma model.
@@ -55,8 +58,20 @@ class FluxogramaController extends Controller
      */
     public function actionView($id)
     {
+    
+        $model = $this->findModel($id);
+
+        $perguntas = new ActiveDataProvider([
+          'query' => Pergunta::find()
+            ->where(['id_fluxograma' => $id])
+            ->orderBy('ordem'),
+          
+          'pagination' => false,
+        ]);
+        
         return $this->render('view', [
-            'model' => $this->findModel($id),
+          'model' => $model,
+          'perguntas' => $perguntas,       
         ]);
     }
 
@@ -68,9 +83,10 @@ class FluxogramaController extends Controller
     public function actionCreate()
     {
         $model = new Fluxograma();
+        $model->data_criacao = date('Y-m-d H:i:s');
 
         if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
+          if ($model->load($this->request->post()) && $model->save()) { 
                 return $this->redirect(['view', 'id' => $model->id]);
             }
         } else {
@@ -111,9 +127,11 @@ class FluxogramaController extends Controller
      */
     public function actionDelete($id)
     {
-        $this->findModel($id)->delete();
+      $model = $this->findModel();
+      $model->ativo = 0;
+      $model->save(false);
 
-        return $this->redirect(['index']);
+      return $this->redirect(['index']);
     }
 
     /**

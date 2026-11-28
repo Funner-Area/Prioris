@@ -18,8 +18,6 @@ use yii\widgets\ActiveForm;
 
     <?= $form->field($model, 'ativo')->textInput() ?>
 
-    <?= $form->field($model, 'data_criacao')->textInput() ?>
-
     <div class="form-group">
         <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>
     </div>
@@ -27,3 +25,12 @@ use yii\widgets\ActiveForm;
     <?php ActiveForm::end(); ?>
 
 </div>
+
+<h3>Perguntas</h3>
+
+<p>
+    <?= HTML::a('+ Adicionar pergunta',
+        ['pergunta/create', 'id_fluxograma' => $model->id],
+        ['class' => 'btn btn-success']
+    )?>
+</p>
