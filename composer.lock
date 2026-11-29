@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5996bd01eae5d3cd2773a912ea04a018",
+    "content-hash": "03380d30b09a4393764ef2e649e0e96a",
     "packages": [
         {
             "name": "almasaeed2010/adminlte",

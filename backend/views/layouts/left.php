@@ -41,8 +41,8 @@ use yii\helpers\Html;
                     ['label' => 'Gii', 'icon' => 'file-code-o', 'url' => ['/gii']],
                     ['label' => 'Debug', 'icon' => 'dashboard', 'url' => ['/debug']],
                     ['label' => 'Gestão de Utilizadores', 'icon' => 'users', 'url' => ['/user/index']],
-                    ['label' => 'Gestão de Notificações', 'icon' => 'users', 'url' => ['#']],
-                    ['label' => 'Gestão de Salas', 'icon' => 'users', 'url' => ['#']],
+                    ['label' => 'Gestão de Salas', 'icon' => 'users', 'url' => ['/sala/index']],
+                    ['label' => 'Gestão de Fluxograma', 'icon' => 'users', 'url' => ['/fluxograma/index']],
 
                     [
                         'label' => 'Gestão de Fluxograma',
