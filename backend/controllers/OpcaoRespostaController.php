@@ -65,13 +65,14 @@ class OpcaoRespostaController extends Controller
      * If creation is successful, the browser will be redirected to the 'view' page.
      * @return string|\yii\web\Response
      */
-    public function actionCreate()
+    public function actionCreate($id_pergunta)
     {
         $model = new OpcaoResposta();
+        $model->id_pergunta = $id_pergunta;
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id]);
+                return $this->redirect(['pergunta/view', 'id' => $model->id_pergunta]);
             }
         } else {
             $model->loadDefaultValues();
@@ -94,7 +95,7 @@ class OpcaoRespostaController extends Controller
         $model = $this->findModel($id);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id]);
+            return $this->redirect(['pergunta/view', 'id' => $model->id_pergunta]);
         }
 
         return $this->render('update', [
@@ -111,9 +112,11 @@ class OpcaoRespostaController extends Controller
      */
     public function actionDelete($id)
     {
-        $this->findModel($id)->delete();
+        $model = $this->findModel($id);
+        $model->ativa = 0;
+        $model->save(false);
 
-        return $this->redirect(['index']);
+        return $this->redirect(['pergunta/view', 'id' => $model->id_pergunta]);
     }
 
     /**
