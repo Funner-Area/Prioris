@@ -10,6 +10,8 @@ use Yii;
  * @property int $id
  * @property string $localizacao
  * @property int $ativa
+ *
+ * @property UserProfile[] $userProfiles
  */
 class Sala extends \yii\db\ActiveRecord
 {
@@ -46,6 +48,16 @@ class Sala extends \yii\db\ActiveRecord
             'localizacao' => 'Localizacao',
             'ativa' => 'Ativa',
         ];
+    }
+
+    /**
+     * Gets query for [[UserProfiles]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getUserProfiles()
+    {
+        return $this->hasMany(UserProfile::class, ['id_sala' => 'id']);
     }
 
 }

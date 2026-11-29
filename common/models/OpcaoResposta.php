@@ -14,6 +14,9 @@ use Yii;
  * @property int $alerta_grave
  * @property int|null $id_pergunta_seguinte
  * @property int $ativa
+ *
+ * @property Pergunta $pergunta
+ * @property Pergunta $perguntaSeguinte
  */
 class OpcaoResposta extends \yii\db\ActiveRecord
 {
@@ -39,6 +42,8 @@ class OpcaoResposta extends \yii\db\ActiveRecord
             [['id_pergunta', 'texto'], 'required'],
             [['id_pergunta', 'pontuacao', 'alerta_grave', 'id_pergunta_seguinte', 'ativa'], 'integer'],
             [['texto'], 'string', 'max' => 255],
+            [['id_pergunta'], 'exist', 'skipOnError' => true, 'targetClass' => Pergunta::class, 'targetAttribute' => ['id_pergunta' => 'id']],
+            [['id_pergunta_seguinte'], 'exist', 'skipOnError' => true, 'targetClass' => Pergunta::class, 'targetAttribute' => ['id_pergunta_seguinte' => 'id']],
         ];
     }
 
@@ -56,6 +61,26 @@ class OpcaoResposta extends \yii\db\ActiveRecord
             'id_pergunta_seguinte' => 'Id Pergunta Seguinte',
             'ativa' => 'Ativa',
         ];
+    }
+
+    /**
+     * Gets query for [[Pergunta]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getPergunta()
+    {
+        return $this->hasOne(Pergunta::class, ['id' => 'id_pergunta']);
+    }
+
+    /**
+     * Gets query for [[PerguntaSeguinte]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getPerguntaSeguinte()
+    {
+        return $this->hasOne(Pergunta::class, ['id' => 'id_pergunta_seguinte']);
     }
 
 }

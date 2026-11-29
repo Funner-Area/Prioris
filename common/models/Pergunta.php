@@ -13,6 +13,10 @@ use Yii;
  * @property int $ordem
  * @property int $obrigatoria
  * @property int $ativo
+ *
+ * @property Fluxograma $fluxograma
+ * @property OpcaoResposta[] $opcaoRespostas
+ * @property OpcaoResposta[] $opcaoRespostas0
  */
 class Pergunta extends \yii\db\ActiveRecord
 {
@@ -36,6 +40,7 @@ class Pergunta extends \yii\db\ActiveRecord
             [['id_fluxograma', 'texto', 'ordem'], 'required'],
             [['id_fluxograma', 'ordem', 'obrigatoria', 'ativo'], 'integer'],
             [['texto'], 'string'],
+            [['id_fluxograma'], 'exist', 'skipOnError' => true, 'targetClass' => Fluxograma::class, 'targetAttribute' => ['id_fluxograma' => 'id']],
         ];
     }
 
@@ -52,6 +57,36 @@ class Pergunta extends \yii\db\ActiveRecord
             'obrigatoria' => 'Obrigatoria',
             'ativo' => 'Ativo',
         ];
+    }
+
+    /**
+     * Gets query for [[Fluxograma]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getFluxograma()
+    {
+        return $this->hasOne(Fluxograma::class, ['id' => 'id_fluxograma']);
+    }
+
+    /**
+     * Gets query for [[OpcaoRespostas]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getOpcaoRespostas()
+    {
+        return $this->hasMany(OpcaoResposta::class, ['id_pergunta' => 'id']);
+    }
+
+    /**
+     * Gets query for [[OpcaoRespostas0]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getOpcaoRespostas0()
+    {
+        return $this->hasMany(OpcaoResposta::class, ['id_pergunta_seguinte' => 'id']);
     }
 
 }

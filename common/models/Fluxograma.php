@@ -9,9 +9,11 @@ use Yii;
  *
  * @property int $id
  * @property string $nome
- * @property string $descricao
+ * @property string|null $descricao
  * @property int $ativo
  * @property string $data_criacao
+ *
+ * @property Pergunta[] $perguntas
  */
 class Fluxograma extends \yii\db\ActiveRecord
 {
@@ -31,11 +33,13 @@ class Fluxograma extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
+            [['descricao'], 'default', 'value' => null],
             [['ativo'], 'default', 'value' => 1],
-            [['nome', 'descricao', 'data_criacao'], 'required'],
+            [['nome', 'data_criacao'], 'required'],
+            [['descricao'], 'string'],
             [['ativo'], 'integer'],
             [['data_criacao'], 'safe'],
-            [['nome', 'descricao'], 'string', 'max' => 100],
+            [['nome'], 'string', 'max' => 100],
         ];
     }
 
@@ -51,6 +55,16 @@ class Fluxograma extends \yii\db\ActiveRecord
             'ativo' => 'Ativo',
             'data_criacao' => 'Data Criacao',
         ];
+    }
+
+    /**
+     * Gets query for [[Perguntas]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getPerguntas()
+    {
+        return $this->hasMany(Pergunta::class, ['id_fluxograma' => 'id']);
     }
 
 }

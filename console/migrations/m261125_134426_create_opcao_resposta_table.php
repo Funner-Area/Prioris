@@ -20,7 +20,7 @@ class m261125_134426_create_opcao_resposta_table extends Migration
             'alerta_grave' => $this->boolean()->notNull()->defaultValue(false),
             'id_pergunta_seguinte' => $this->integer(), // pode ser NULL
             'ativa' => $this->boolean()->notNull()->defaultValue(true),
-        ]);
+        ], 'CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci ENGINE=InnoDB');
 
         //a pergunta a que esta opcao pertence
         $this->addForeignKey('fk-opcao_resposta-id_pergunta',

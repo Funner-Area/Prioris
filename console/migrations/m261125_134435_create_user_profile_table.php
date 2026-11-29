@@ -1,4 +1,3 @@
-
 <?php
 
 use yii\db\Migration;
@@ -18,7 +17,7 @@ class m261125_134435_create_user_profile_table extends Migration
             'num_utente' => $this->string(9)->unique(), // so utentes
             'num_cedula' => $this->string(20)->unique(), // só médicos
             'id_sala' => $this->integer(), // só médicos
-        ]);
+        ], 'CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci ENGINE=InnoDB');
 
         $this->addPrimaryKey(
             'pk-user_profile',

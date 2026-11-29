@@ -19,7 +19,7 @@ class m261125_134418_create_pergunta_table extends Migration
             'ordem' => $this->integer()->notNull(),
             'obrigatoria' => $this->boolean()->notNull()->defaultValue(true),
             'ativo' => $this->boolean()->notNull()->defaultValue(true),
-        ]);
+        ], 'CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci ENGINE=InnoDB');
 
         $this->addForeignKey('fk-pergunta_id_fluxograma',
             '{{%pergunta}}', 'id_fluxograma',

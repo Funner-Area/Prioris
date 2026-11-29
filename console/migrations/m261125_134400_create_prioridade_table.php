@@ -22,7 +22,7 @@ class m261125_134400_create_prioridade_table extends Migration
             'tempo_alvo_min' => $this->integer()->notNull(),
             'descricao' => $this->string(255),
             'ativa' => $this->boolean()->notNull()->defaultValue(true),
-        ]);
+        ], 'CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci ENGINE=InnoDB');
     }
 
     /**

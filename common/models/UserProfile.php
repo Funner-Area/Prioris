@@ -14,6 +14,9 @@ use Yii;
  * @property string|null $num_utente
  * @property string|null $num_cedula
  * @property int|null $id_sala
+ *
+ * @property Sala $sala
+ * @property User $user
  */
 class UserProfile extends \yii\db\ActiveRecord
 {
@@ -43,6 +46,8 @@ class UserProfile extends \yii\db\ActiveRecord
             [['num_utente'], 'unique'],
             [['num_cedula'], 'unique'],
             [['user_id'], 'unique'],
+            [['id_sala'], 'exist', 'skipOnError' => true, 'targetClass' => Sala::class, 'targetAttribute' => ['id_sala' => 'id']],
+            [['user_id'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['user_id' => 'id']],
         ];
     }
 
@@ -60,6 +65,26 @@ class UserProfile extends \yii\db\ActiveRecord
             'num_cedula' => 'Num Cedula',
             'id_sala' => 'Id Sala',
         ];
+    }
+
+    /**
+     * Gets query for [[Sala]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getSala()
+    {
+        return $this->hasOne(Sala::class, ['id' => 'id_sala']);
+    }
+
+    /**
+     * Gets query for [[User]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getUser()
+    {
+        return $this->hasOne(User::class, ['id' => 'user_id']);
     }
 
 }

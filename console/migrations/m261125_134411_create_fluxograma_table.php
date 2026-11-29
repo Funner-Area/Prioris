@@ -15,10 +15,10 @@ class m261125_134411_create_fluxograma_table extends Migration
         $this->createTable('{{%fluxograma}}', [
             'id' => $this->primaryKey(),
             'nome' => $this->string(100)->notNull(),
-            'descricao' => $this->string(100)->notNull(),
+            'descricao' => $this->text(),
             'ativo' => $this->boolean()->notNull()->defaultValue(true),
             'data_criacao' => $this->dateTime()->notNull(),
-        ]);
+        ], 'CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci ENGINE=InnoDB');
     }
 
     /**
