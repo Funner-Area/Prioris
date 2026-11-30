@@ -43,20 +43,6 @@ use yii\helpers\Html;
                     ['label' => 'Gestão de Utilizadores', 'icon' => 'users', 'url' => ['/user/index']],
                     ['label' => 'Gestão de Salas', 'icon' => 'users', 'url' => ['/sala/index']],
                     ['label' => 'Gestão de Fluxograma', 'icon' => 'users', 'url' => ['/fluxograma/index']],
-
-                    [
-                        'label' => 'Gestão de Fluxograma',
-                        'icon' => 'share',
-                        'url' => '#',
-                        'items' => [
-                            [
-                                'label' => 'Gestão de Perguntas/Respostas',
-                                'icon' => 'file-code-o',
-                                'url' => ['#'],
-                            ],
-                        ],
-                    ],
-
                     [
                         'label' => 'Login',
                         'url' => ['site/login'],

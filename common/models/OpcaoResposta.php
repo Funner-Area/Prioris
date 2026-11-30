@@ -44,6 +44,7 @@ class OpcaoResposta extends \yii\db\ActiveRecord
             [['texto'], 'string', 'max' => 255],
             [['id_pergunta'], 'exist', 'skipOnError' => true, 'targetClass' => Pergunta::class, 'targetAttribute' => ['id_pergunta' => 'id']],
             [['id_pergunta_seguinte'], 'exist', 'skipOnError' => true, 'targetClass' => Pergunta::class, 'targetAttribute' => ['id_pergunta_seguinte' => 'id']],
+            ['id_pergunta_seguinte', 'validarSeguinte'],
         ];
     }
 
@@ -71,6 +72,15 @@ class OpcaoResposta extends \yii\db\ActiveRecord
     public function getPergunta()
     {
         return $this->hasOne(Pergunta::class, ['id' => 'id_pergunta']);
+    }
+
+    public function validarSeguinte($attribute){
+        $atual = Pergunta::findOne($this->id_pergunta);
+        $seguinte = Pergunta::findOne($this->id_pergunta_seguinte);
+
+        if(!$seguinte || $seguinte->id_fluxograma != $atual->id_fluxograma || $seguinte->ordem <=$atual->ordem){
+            $this->addError($attribute, "a pergunta seguinte tem de ser do mesmo fluxograma e vir depois desta");
+        }
     }
 
     /**

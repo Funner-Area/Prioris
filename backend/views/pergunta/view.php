@@ -46,6 +46,14 @@ $this->params['breadcrumbs'][] = $this->title;
         ],
     ]) ?>
 
+    <h3>Opções de resposta</h3>
+
+    <p>
+        <?= Html::a('+ Adicionar opção',
+            ['opcao-resposta/create', 'id_pergunta' => $model->id],
+            ['class' => 'btn btn-success']) ?>
+    </p>
+
     <?= GridView::widget([
     'dataProvider' => $opcoes,
     'columns' => [
