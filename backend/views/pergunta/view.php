@@ -46,14 +46,27 @@ $this->params['breadcrumbs'][] = $this->title;
         ],
     ]) ?>
 
+    <?php
+        /*
+            daqui para baixo é o MASTER/DETAIL Pergunta -> Opções:
+            os dados da pergunta (o "pai") estão em cima no DetailView,
+            e aqui por baixo aparecem as opções desta pergunta (os "filhos")
+        */
+    ?>
     <h3>Opções de resposta</h3>
 
     <p>
+        <?php
+            //MASTER/DETAIL (parte 3 de 4): o botão leva o id da pergunta no url (opcao-resposta/create?id_pergunta=5)
+        ?>
         <?= Html::a('+ Adicionar opção',
             ['opcao-resposta/create', 'id_pergunta' => $model->id],
             ['class' => 'btn btn-success']) ?>
     </p>
 
+    <?php
+        //MASTER/DETAIL (parte 2 de 4): a tabela das opções, o $opcoes veio do actionView do PerguntaController
+    ?>
     <?= GridView::widget([
     'dataProvider' => $opcoes,
     'columns' => [
@@ -76,6 +89,7 @@ $this->params['breadcrumbs'][] = $this->title;
         [
             'class' => 'yii\grid\ActionColumn',
             'controller' => 'opcao-resposta',
+                //tradução = os botões ver/editar/desativar vão para o OpcaoRespostaController
         ],
     ],
 ]) ?>

@@ -57,10 +57,16 @@ class PerguntaController extends Controller
      */
     public function actionView($id)
     {
+        /*
+            MASTER/DETAIL Pergunta -> Opcoes: igual ao do fluxograma,
+            mas agora o pai é a pergunta e os filhos são as opções de resposta
+        */
         $model = $this->findModel($id);
-        
+            //tradução = vai buscar a pergunta que estamos a ver (o "pai")
+
         $opcoes = new ActiveDataProvider([
           'query' => OpcaoResposta::find()->where(['id_pergunta' => $id]),
+            //tradução = procura as opções onde o id_pergunta seja ESTE
           'pagination' => false,
         ]);
 
@@ -77,10 +83,18 @@ class PerguntaController extends Controller
      */
     public function actionCreate($id_fluxograma)
     {
+      /*
+          MASTER/DETAIL Fluxograma -> Perguntas (parte 4 de 4): o controlador do FILHO recebe o pai.
+          o $id_fluxograma vem do url (pergunta/create?id_fluxograma=3), que o botão
+          "Adicionar pergunta" da view do fluxograma montou. o Yii vai buscá-lo sozinho
+          porque o parâmetro tem o mesmo nome que está no url
+      */
       $model = new Pergunta();
       $model->id_fluxograma = $id_fluxograma;
+          //tradução = liga a pergunta nova ao fluxograma de onde viemos
 
       $model->ordem = (int) Pergunta::find()->where(['id_fluxograma' => $id_fluxograma])->max('ordem') + 1;
+          //tradução = sugere a ordem: a maior ordem das perguntas deste fluxograma + 1
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {

@@ -339,4 +339,8 @@ class Triagem extends \yii\db\ActiveRecord
         return $triagem->save() ? $triagem : null;
     }
 
+    //NAVEGACAO DAS PERGUNTAS
+    //
+    // TO DO
+
 }

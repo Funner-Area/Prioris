@@ -59,20 +59,33 @@ class FluxogramaController extends Controller
     public function actionView($id)
     {
 
+        /*
+            MASTER/DETAIL: o controlador do PAI prepara a lista dos FILHOS.
+            aqui é o fluxograma (pai) que vai buscar as suas perguntas (filhos)
+            e manda as duas coisas para a view, para aparecerem juntas na mesma página
+        */
+
         $model = $this->findModel($id);
+            //tradução = vai buscar o fluxograma que estamos a ver (o "pai")
 
         $perguntas = new ActiveDataProvider([
           'query' => Pergunta::find()
             ->where(['id_fluxograma' => $id])
             ->orderBy('ordem'),
+                //tradução = procura as perguntas onde o id_fluxograma seja ESTE, ordenadas pela ordem
 
           'pagination' => false,
         ]);
+        /*
+            o activedataprovider é o formato que a gridview precisa para desenhar a tabela.
+            é como um "pacote" com a query lá dentro, a gridview é que depois vai buscar os dados
+        */
 
         return $this->render('view', [
           'model' => $model,
           'perguntas' => $perguntas,
         ]);
+            //tradução = manda o fluxograma ($model) e as perguntas dele ($perguntas) para a view
     }
 
     /**
@@ -86,7 +99,7 @@ class FluxogramaController extends Controller
         $model->data_criacao = date('Y-m-d H:i:s');
 
         if ($this->request->isPost) {
-          if ($model->load($this->request->post()) && $model->save()) { 
+          if ($model->load($this->request->post()) && $model->save()) {
                 return $this->redirect(['view', 'id' => $model->id]);
             }
         } else {

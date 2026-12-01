@@ -67,12 +67,19 @@ class OpcaoRespostaController extends Controller
      */
     public function actionCreate($id_pergunta)
     {
+        /*
+            MASTER/DETAIL Pergunta -> Opcoes (parte 4 de 4): o controlador do FILHO recebe o pai.
+            o $id_pergunta vem do url (opcao-resposta/create?id_pergunta=5),
+            montado pelo botão "Adicionar opção" da view da pergunta
+        */
         $model = new OpcaoResposta();
         $model->id_pergunta = $id_pergunta;
+            //tradução = liga a opção nova à pergunta de onde viemos
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
                 return $this->redirect(['pergunta/view', 'id' => $model->id_pergunta]);
+                    //tradução = depois de gravar volta para a pergunta (o "pai")
             }
         } else {
             $model->loadDefaultValues();
