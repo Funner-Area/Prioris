@@ -1,0 +1,157 @@
+<?php
+
+namespace common\models;
+
+use Yii;
+
+/**
+ * This is the model class for table "notificacao".
+ *
+ * @property int $id
+ * @property int $id_utente
+ * @property int|null $id_triagem
+ * @property string $tipo
+ * @property string $titulo
+ * @property string $mensagem
+ * @property string $data_criacao
+ * @property string|null $data_envio
+ * @property string|null $data_leitura
+ *
+ * @property Triagem $triagem
+ * @property User $utente
+ */
+class Notificacao extends \yii\db\ActiveRecord
+{
+
+    /**
+     * ENUM field values
+     */
+    const TIPO_PRIORIDADE_ALTERADA = 'prioridade_alterada';
+    const TIPO_ESTADO_ALTERADO = 'estado_alterado';
+    const TIPO_CHAMADA = 'chamada';
+
+    /**
+     * {@inheritdoc}
+     */
+    public static function tableName()
+    {
+        return 'notificacao';
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function rules()
+    {
+        return [
+            [['id_triagem', 'data_envio', 'data_leitura'], 'default', 'value' => null],
+            [['id_utente', 'tipo', 'titulo', 'mensagem', 'data_criacao'], 'required'],
+            [['id_utente', 'id_triagem'], 'integer'],
+            [['tipo', 'mensagem'], 'string'],
+            [['data_criacao', 'data_envio', 'data_leitura'], 'safe'],
+            [['titulo'], 'string', 'max' => 100],
+            ['tipo', 'in', 'range' => array_keys(self::optsTipo())],
+            [['id_triagem'], 'exist', 'skipOnError' => true, 'targetClass' => Triagem::class, 'targetAttribute' => ['id_triagem' => 'id']],
+            [['id_utente'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['id_utente' => 'id']],
+        ];
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function attributeLabels()
+    {
+        return [
+            'id' => 'ID',
+            'id_utente' => 'Id Utente',
+            'id_triagem' => 'Id Triagem',
+            'tipo' => 'Tipo',
+            'titulo' => 'Titulo',
+            'mensagem' => 'Mensagem',
+            'data_criacao' => 'Data Criacao',
+            'data_envio' => 'Data Envio',
+            'data_leitura' => 'Data Leitura',
+        ];
+    }
+
+    /**
+     * Gets query for [[Triagem]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getTriagem()
+    {
+        return $this->hasOne(Triagem::class, ['id' => 'id_triagem']);
+    }
+
+    /**
+     * Gets query for [[Utente]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getUtente()
+    {
+        return $this->hasOne(User::class, ['id' => 'id_utente']);
+    }
+
+
+    /**
+     * column tipo ENUM value labels
+     * @return string[]
+     */
+    public static function optsTipo()
+    {
+        return [
+            self::TIPO_PRIORIDADE_ALTERADA => 'prioridade_alterada',
+            self::TIPO_ESTADO_ALTERADO => 'estado_alterado',
+            self::TIPO_CHAMADA => 'chamada',
+        ];
+    }
+
+    /**
+     * @return string
+     */
+    public function displayTipo()
+    {
+        return self::optsTipo()[$this->tipo];
+    }
+
+    /**
+     * @return bool
+     */
+    public function isTipoPrioridadealterada()
+    {
+        return $this->tipo === self::TIPO_PRIORIDADE_ALTERADA;
+    }
+
+    public function setTipoToPrioridadealterada()
+    {
+        $this->tipo = self::TIPO_PRIORIDADE_ALTERADA;
+    }
+
+    /**
+     * @return bool
+     */
+    public function isTipoEstadoalterado()
+    {
+        return $this->tipo === self::TIPO_ESTADO_ALTERADO;
+    }
+
+    public function setTipoToEstadoalterado()
+    {
+        $this->tipo = self::TIPO_ESTADO_ALTERADO;
+    }
+
+    /**
+     * @return bool
+     */
+    public function isTipoChamada()
+    {
+        return $this->tipo === self::TIPO_CHAMADA;
+    }
+
+    public function setTipoToChamada()
+    {
+        $this->tipo = self::TIPO_CHAMADA;
+    }
+}
