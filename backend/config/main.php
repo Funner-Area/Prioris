@@ -13,6 +13,26 @@ return [
     'controllerNamespace' => 'backend\controllers',
     'bootstrap' => ['log'],
     'modules' => [],
+
+    //só quem tem o acessoBackOffice (o admin) entra no backend, isto protege todas as páginas de uma vez
+    //quem não tem faz logout e vai para o front, igual ao que fizemos no SiteController
+    'as access' => [
+        'class' => \yii\filters\AccessControl::class,
+        'except' => ['site/login', 'site/error', 'site/logout', 'gii/*', 'debug/*'],
+        'rules' => [
+            [
+                'allow' => true,
+                'roles' => ['acessoBackOffice'],
+            ],
+        ],
+        'denyCallback' => function ($rule, $action) {
+            if (Yii::$app->user->isGuest) {
+                return Yii::$app->user->loginRequired();
+            }
+            Yii::$app->user->logout(false);
+            return $action->controller->redirect(Yii::$app->params['frontendUrl']);
+        },
+    ],
     'components' => [
         //desliga o bt5 no backend para não entrar em conflito com bt3 do adminlte
         'assetManager' => [

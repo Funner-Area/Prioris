@@ -29,7 +29,8 @@ class m261115_193648_rbac extends Migration
         $acessoBackOffice->description = 'Acessar o back office';
         $auth->add($acessoBackOffice);
 
-        $auth->addChild($medico, $acessoBackOffice);
+        //o médico não entra no backoffice, só no front e na app
+        // $auth->addChild($medico, $acessoBackOffice);
         $auth->addChild($admin, $acessoBackOffice);
 
         //PERFIL
@@ -67,8 +68,9 @@ class m261115_193648_rbac extends Migration
         $auth->addChild($medico, $updatePreTriagem);
 
         //admin ve e deleta
-        $auth->addChild($admin, $deletePreTriagem);
-        $auth->addChild($admin, $viewPreTriagem);
+        //as triagens não se apagam e o admin não pode ver dados clínicos
+        // $auth->addChild($admin, $deletePreTriagem);
+        // $auth->addChild($admin, $viewPreTriagem);
 
         //PRIORIDADE
         $createPrioridade = $auth->createPermission('createPrioridade');
@@ -85,6 +87,7 @@ class m261115_193648_rbac extends Migration
         $auth->addChild($admin, $createPrioridade);
         $auth->addChild($admin, $viewPrioridade);
         $auth->addChild($admin, $deletePrioridade);
+        $auth->addChild($admin, $updatePrioridade); //o admin também pode editar as prioridades
 
         //medico ve e atribui
         $auth->addChild($medico, $viewPrioridade);
@@ -111,7 +114,8 @@ class m261115_193648_rbac extends Migration
         $auth->addChild($medico, $viewAtendimento);
 
         //admin so ve
-        $auth->addChild($admin, $viewAtendimento);
+        //o admin não vê dados clínicos
+        // $auth->addChild($admin, $viewAtendimento);
 
         //FORMULARIO CLINICO
         $createFormClinico = $auth->createPermission('createFormClinico');
@@ -129,7 +133,8 @@ class m261115_193648_rbac extends Migration
 
         //utente e admin so veem
         $auth->addChild($utente, $viewFormClinico);
-        $auth->addChild($admin, $viewFormClinico);
+        //o admin não vê dados clínicos
+        // $auth->addChild($admin, $viewFormClinico);
 
         //NOTIFICACAO
         $viewNotificacao = $auth->createPermission('viewNotificacao');

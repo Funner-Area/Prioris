@@ -412,7 +412,7 @@ class Triagem extends \yii\db\ActiveRecord
             }
         }
 
-        $prioridade = Prioridade::find()->where(['ativa' => 1])->andWhere(['<=', 'pontuacao_min', $pontos])->andWhere(['<=', 'pontuacao_max', $pontos])->one();
+        $prioridade = Prioridade::find()->where(['ativa' => 1])->andWhere(['<=', 'pontuacao_min', $pontos])->andWhere(['>=', 'pontuacao_max', $pontos])->one();
 
         $this->pontuacao_total = $pontos;
 
@@ -422,18 +422,21 @@ class Triagem extends \yii\db\ActiveRecord
             $this->risco_grave = 0;
         }
 
+        if($prioridade !== null){
+            $this->id_prioridade_sugerida = $prioridade->id;
+        } else {
+            $this->id_prioridade_sugerida = null;
+        }
+
         $this->estado = self::ESTADO_SUBMETIDA;
         $this->data_submissao = date('Y-m-d H:i:s');
 
         return $this->save(false);
     }
 
-
     public function podeCancelar(){
         return in_array($this->estado, [
             self::ESTADO_EM_CURSO,
-            self::ESTADO_SUBMETIDA,
-            self::ESTADO_EM_ESPERA,
         ]);
     }
 
@@ -447,6 +450,118 @@ class Triagem extends \yii\db\ActiveRecord
         $this->data_alteracao = date('Y-m-d H:i:s');
 
         return $this->save(false);
+    }
+
+    public function nomeEstado(){
+        $nomes = [
+            self::ESTADO_EM_CURSO => 'Em curso',
+            self::ESTADO_SUBMETIDA => 'À espera de confirmação',
+            self::ESTADO_EM_ESPERA => 'Na fila de espera',
+            self::ESTADO_EM_ATENDIMENTO => 'Em atendimento',
+            self::ESTADO_CONCLUIDA => 'Concluída',
+            self::ESTADO_AUSENTE => 'Ausente',
+            self::ESTADO_CANCELADA => 'Cancelada',
+        ];
+        return $nomes[$this->estado];
+    }
+
+    /*
+        PARTE DO MEDICO
+    */
+
+    /*
+        triagens que o utente ja enviou e estao a espera que o medico confirme a prioridade.
+        as que têm risco grave aparecem primeirop e depois por ordem de chegada
+    */
+
+    public static function porConfirmar(){
+        return Triagem::find()->where(['estado' => self::ESTADO_SUBMETIDA])->orderBy(['risco_grave' => SORT_DESC, 'data_submissao' => SORT_ASC]);
+    }
+
+    public static function fila(){
+        return Triagem::find()->joinWith('prioridadeConfirmada')->where(['triagem.estado' => self::ESTADO_EM_ESPERA])->orderBy(['prioridade.nivel' => SORT_ASC, 'triagem.data_submissao' => SORT_ASC]);
+    }
+
+    public function posicaoNaFila(){
+        if($this->estado !== self::ESTADO_EM_ESPERA){
+            return null;
+        }
+
+        $posicao = 1;
+        foreach(Triagem::fila()->all() as $triagem){
+            if($triagem->id == $this->id){
+                return $posicao;
+            }
+            $posicao++;
+        }
+        return null;
+    }
+
+    public function minutosEspera(){
+        if($this->data_submissao === null){
+            return 0;
+        }
+        //AQUI TIVE QUE PESQUISAR:
+
+        //aqui calcula há quantos minutos o utente enviou a pré-triagem. o time() dá a hora de agora em segundos
+        //e o strtotime() transforma a data que está na bd em segundos também, assim dá para subtrair as duas e saber
+        //quantos segundos passaram. depois divide por 60 para passar para minutos, o floor() arredonda para baixo
+        //(porque 23 min e 40 seg ainda não são 24 min) e o (int) tira o .0 para ficar um número inteiro)
+        return (int) floor((time () - strtotime($this->data_submissao)) / 60);
+    }
+
+    /*
+        cada prioridade tem um tempo-alvo (ex: amarelo = 60 min)
+        se p utente ja esperou mais do que isso a fila mostra ele em destaque
+    */
+
+    public function excedeuTempoAlvo(){
+        $prioridade = $this->prioridadeConfirmada;
+        if($prioridade === null){
+            return false;
+        }
+
+        return $this->minutosEspera() > $prioridade->tempo_alvo_min;
+    }
+
+    /*
+        aqui o médico confirma ou altera a prioridade.
+        se escolher uma prioridade diferente da que estava tem de escrever uma justificação,
+        e fica guardado quem alterou e quando. se a triagem ainda não estava na fila passa para em_espera
+    */
+    public function definirPrioridade($idPrioridade, $idMedico, $justificacao){
+        //só da para mexer na prioridade antes do atendimento
+        if($this->estado !== self::ESTADO_SUBMETIDA && $this->estado !== self::ESTADO_EM_ESPERA){
+            $this->addError('estado', 'Esta triagem ja não pode mudar de prioridade');
+            return false;
+        }
+
+        $prioridade = Prioridade::findOne(['id' => $idPrioridade, 'ativa' => 1]);
+
+        if($prioridade === null){
+            $this->addError('id_prioridade_confirmada', 'Escolha uma prioridade válida');
+            return false;
+        }
+
+        //a prioridade "de antes" é a sugerida se ainda não foi confirmada, ou a confirmada se já está na fila
+        if($this->estado === self::ESTADO_SUBMETIDA){
+            $anterior = $this->id_prioridade_sugerida;
+        } else {
+            $anterior = $this->id_prioridade_confirmada;
+        }
+
+        $mudou = false;
+        if($prioridade->id != $anterior){
+            $mudou = true;
+        }
+
+        if($mudou && trim((string) $justificacao) === ''){
+            $this->addError('justificacao_alteracao', 'Ao alterar a prioridade a justificação é obrigatória');
+            return false;
+        }
+
+        $eraConfirmacao = false;
+        //TO DO
     }
 
 }
