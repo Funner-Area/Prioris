@@ -339,8 +339,114 @@ class Triagem extends \yii\db\ActiveRecord
         return $triagem->save() ? $triagem : null;
     }
 
-    //NAVEGACAO DAS PERGUNTAS
-    //
-    // TO DO
+    public function primeiraPergunta(){
+        return Pergunta::find()->where(['id_fluxograma' => $this->id_fluxograma, 'ativo' => 1])->orderBy('ordem')->one();
+    }
+
+    public function proximaPergunta(OpcaoResposta $opcao){
+
+        //aqui basicamente a opocao manda saltar para uma pergunta especifica (e a pergunta tem q estar ativa)
+        if($opcao -> id_pergunta_seguinte !== null){
+            $salto = Pergunta::findOne(['id' => $opcao->id_pergunta_seguinte, 'ativo' => 1]);
+            if($salto !== null){
+                return $salto;
+            }
+        }
+
+        //caso contrário segue a ordem normal: a prox pergunta ativa com ordem maior
+        $atual = $opcao->pergunta;
+
+        return Pergunta::find()->where(['id_fluxograma' => $this->id_fluxograma, 'ativo' => 1])->andWhere(['>', 'ordem', $atual->ordem])->orderBy('ordem')->one();
+
+    }
+
+    /*
+        a pergunta em que o utente está agora.
+        calcula-se a partir da ultima resposta gravada, por isso, se o utente fechar o browser a meio, continua exatamente onde estava
+    */
+
+    public function perguntaAtual(){
+        $ultima = RespostaTriagem::find()->where(['id_triagem' => $this->id])->orderBy(['id' => SORT_DESC])->one();
+
+        if($ultima === null){
+            return $this->primeiraPergunta(); //ainda ñ respondeu nada
+        }
+
+        return $this->proximaPergunta($ultima->opcao);
+    }
+
+    public function registarResposta($idOpcao)
+    {
+        $pergunta = $this->perguntaAtual();
+        if ($pergunta === null) {
+            return false; // já não há perguntas
+        }
+
+        // a opção tem de ser DESTA pergunta e estar ativa
+        // (impede que alguém mande o id de uma opção qualquer pelo F12)
+        $opcao = OpcaoResposta::findOne(['id' => $idOpcao, 'id_pergunta' => $pergunta->id, 'ativa' => 1,]);
+
+        if ($opcao === null) {
+            return false;
+        }
+
+        $resposta = new RespostaTriagem();
+        $resposta->id_triagem = $this->id;
+        $resposta->id_pergunta = $pergunta->id;
+        $resposta->id_opcao = $opcao->id;
+        $resposta->data_resposta = date('Y-m-d H:i:s');
+
+        return $resposta->save() ? $opcao : false;
+    }
+
+    public function submeter(){
+        $opcoes = OpcaoResposta::find()->innerJoin('resposta_triagem', 'resposta_triagem.id_opcao = opcao_resposta.id')->where(['resposta_triagem.id_triagem' => $this->id])->all();
+
+        $pontos = 0;
+        $risco = false;
+
+        foreach($opcoes as $opcao){
+            $pontos += $opcao->pontuacao;
+            if($opcao->alerta_grave){
+                $risco = true;
+            }
+        }
+
+        $prioridade = Prioridade::find()->where(['ativa' => 1])->andWhere(['<=', 'pontuacao_min', $pontos])->andWhere(['<=', 'pontuacao_max', $pontos])->one();
+
+        $this->pontuacao_total = $pontos;
+
+        if($risco){
+            $this->risco_grave = 1;
+        } else {
+            $this->risco_grave = 0;
+        }
+
+        $this->estado = self::ESTADO_SUBMETIDA;
+        $this->data_submissao = date('Y-m-d H:i:s');
+
+        return $this->save(false);
+    }
+
+
+    public function podeCancelar(){
+        return in_array($this->estado, [
+            self::ESTADO_EM_CURSO,
+            self::ESTADO_SUBMETIDA,
+            self::ESTADO_EM_ESPERA,
+        ]);
+    }
+
+    public function cancelar()
+    {
+        if (!$this->podeCancelar()) {
+            return false;
+        }
+
+        $this->estado = self::ESTADO_CANCELADA;
+        $this->data_alteracao = date('Y-m-d H:i:s');
+
+        return $this->save(false);
+    }
 
 }
