@@ -87,7 +87,7 @@ $route = Yii::$app->controller->route;
                     $menuItems[] = ['label' => 'Signup', 'url' => ['/site/signup']];
                 } else {
                     if(Yii::$app->user->can('utente')){
-                        $menuItems[] = ['label' => 'Nova triagem', 'url' => '#'];
+                        $menuItems[] = ['label' => 'Nova triagem', 'url' => ['/pre-triagem/index']];
                         $menuItems[] = ['label' => 'O meu histórico', 'url' => '#'];
                         $menuItems[] = ['label' => 'Notificações', 'url' => '#'];
                         $menuItems[] = ['label' => 'Meu Perfil', 'url' => '#'];

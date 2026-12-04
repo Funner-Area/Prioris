@@ -367,6 +367,7 @@ class Triagem extends \yii\db\ActiveRecord
 
     public function perguntaAtual(){
         $ultima = RespostaTriagem::find()->where(['id_triagem' => $this->id])->orderBy(['id' => SORT_DESC])->one();
+        //
 
         if($ultima === null){
             return $this->primeiraPergunta(); //ainda ñ respondeu nada
@@ -405,9 +406,9 @@ class Triagem extends \yii\db\ActiveRecord
         $pontos = 0;
         $risco = false;
 
-        foreach($opcoes as $opcao){
-            $pontos += $opcao->pontuacao;
-            if($opcao->alerta_grave){
+        foreach($this->respostaTriagems  as $resposta){
+            $pontos += $resposta->opcao->pontuacao;
+            if($resposta->opcao->alerta_grave){
                 $risco = true;
             }
         }

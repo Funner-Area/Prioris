@@ -28,6 +28,10 @@ class PerguntaController extends Controller
                     'actions' => [
                         'delete' => ['POST'],
                     ],
+                    'actions' => [
+                        'delete' => ['POST'],
+                        'mover' => ['POST'],
+                    ],
                 ],
             ]
         );
@@ -74,6 +78,41 @@ class PerguntaController extends Controller
           'model' => $this->findModel($id),
           'opcoes' => $opcoes,
         ]);
+    }
+
+    public function actionMover($id, $direcao)
+    {
+        $pergunta = $this->findModel($id);
+
+        //vai buscar a vizinha do mesmo fluxograma
+        if ($direcao === 'subir') {
+            //a de cima é a que tem a maior ordem mais pequena que a minha
+            $vizinha = Pergunta::find()
+                ->where(['id_fluxograma' => $pergunta->id_fluxograma])
+                ->andWhere(['<', 'ordem', $pergunta->ordem])
+                ->orderBy(['ordem' => SORT_DESC])
+                ->one();
+        } else {
+            //a de baixo é a que tem a menor ordem maior que a minha
+            $vizinha = Pergunta::find()
+                ->where(['id_fluxograma' => $pergunta->id_fluxograma])
+                ->andWhere(['>', 'ordem', $pergunta->ordem])
+                ->orderBy(['ordem' => SORT_ASC])
+                ->one();
+        }
+
+        //se não houver vizinha é porque já está no topo ou no fim, não faz nada
+        if ($vizinha !== null) {
+            $ordemAntiga = $pergunta->ordem;
+            $pergunta->ordem = $vizinha->ordem;
+            $vizinha->ordem = $ordemAntiga;
+
+            //save(false) para não validar, senão o unique reclamar a meio da troca
+            $pergunta->save(false);
+            $vizinha->save(false);
+        }
+
+        return $this->redirect(['fluxograma/view', 'id' => $pergunta->id_fluxograma]);
     }
 
     /**

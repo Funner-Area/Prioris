@@ -41,6 +41,8 @@ class Pergunta extends \yii\db\ActiveRecord
             [['id_fluxograma', 'ordem', 'obrigatoria', 'ativo'], 'integer'],
             [['texto'], 'string'],
             [['id_fluxograma'], 'exist', 'skipOnError' => true, 'targetClass' => Fluxograma::class, 'targetAttribute' => ['id_fluxograma' => 'id']],
+
+            [['ordem'], 'unique', 'targetAttribute' => ['id_fluxograma', 'ordem'], 'message' => 'Ja existe uma pergunta com esta ordem neste fluxograma.'],
         ];
     }
 

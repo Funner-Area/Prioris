@@ -69,22 +69,40 @@ $this->params['breadcrumbs'][] = $this->title;
         */
     ?>
     <?= GridView::widget([
-      'dataProvider' => $perguntas,
-        //tradução = a lista das perguntas que o controlador mandou
-      'columns' => [
-        'ordem',
-        'texto',
-        'obrigatoria:boolean',
-        'ativo:boolean',
-        [
-          'class' => 'yii\grid\ActionColumn',
-          'controller' => 'pergunta',
-            //tradução = os botões ver/editar/desativar vão para o PerguntaController
-            /*
-                sem isto os botões iam para o controlador desta página (o fluxograma),
-                e o "editar" da pergunta 5 abria o fluxograma 5 em vez da pergunta 5
-            */
-        ],
-      ],
-    ])?>
+          'dataProvider' => $perguntas,
+            //tradução = a lista das perguntas que o controlador mandou
+          'columns' => [
+            'ordem',
+            'texto',
+            'obrigatoria:boolean',
+            'ativo:boolean',
+            [
+              'class' => 'yii\grid\ActionColumn',
+              'controller' => 'pergunta',
+                //tradução = os botões ver/editar/desativar vão para o PerguntaController
+                /*
+                    sem isto os botões iam para o controlador desta página (o fluxograma),
+                    e o "editar" da pergunta 5 abria o fluxograma 5 em vez da pergunta 5
+                */
+              'template' => '{subir} {descer} {view} {update} {delete}',
+                //tradução = os botões que aparecem e por que ordem, o subir e o descer fui eu que inventei
+              'buttons' => [
+                //seta para subir a pergunta uma posição
+                'subir' => function ($url, $model, $key) {
+                    return Html::a('↑', ['pergunta/mover', 'id' => $model->id, 'direcao' => 'subir'], [
+                        'title' => 'Subir',
+                        'data-method' => 'post',
+                    ]);
+                },
+                //seta para descer a pergunta uma posição
+                'descer' => function ($url, $model, $key) {
+                    return Html::a('↓', ['pergunta/mover', 'id' => $model->id, 'direcao' => 'descer'], [
+                        'title' => 'Descer',
+                        'data-method' => 'post',
+                    ]);
+                },
+              ],
+            ],
+          ],
+        ])?>
 </div>
