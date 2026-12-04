@@ -29,10 +29,16 @@ $this->params['breadcrumbs'][] = $this->title;
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
 
-            'id',
+            //'id',
             'nome',
             'descricao',
-            'ativo',
+            [
+                'attribute' => 'Ativo',
+                'label' => 'Status',
+                'value' => function(Fluxograma $model){
+                    return $model->ativo == 10 ? 'Desativado' : 'Ativado';
+                }
+            ],
             'data_criacao',
             [
                 'class' => ActionColumn::className(),
