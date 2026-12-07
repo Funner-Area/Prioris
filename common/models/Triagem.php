@@ -562,7 +562,71 @@ class Triagem extends \yii\db\ActiveRecord
         }
 
         $eraConfirmacao = false;
-        //TO DO
+
+        if($this->estado == self::ESTADO_SUBMETIDA){
+            $eraConfirmacao = true;
+            $this->id_medico_confirmacao = $idMedico;
+            $this->data_triagem = date('Y-m-d H:i:s');
+            $this->estado = self::ESTADO_EM_ESPERA;
+        }
+
+        $this->id_prioridade_confirmada = $prioridade->id;
+        $this->id_medico_alteracao = $idMedico;
+        $this->data_alteracao = date('Y-m-d H:i:s');
+
+        if($mudou){
+            $this->justificacao_alteracao = $justificacao;
+        }
+
+        if(!$this->save(false)){
+            return false;
+        }
+
+        //avisa ao utente do que mudou
+        if($eraConfirmacao){
+            $this->notificarUtente('estado_alterado', 'Pré-triagem confirmada', 'A sua pré-triagem foi confirmada com a prioridade ' . $prioridade->nome . ' e já está na fila.');
+
+        }elseif($mudou){
+            $this->notificarUtente('prioridade_alterada', 'A sua prioridade foi alterada', 'A sua prioridade passou a ' . $prioridade->nome . '.');
+        }
+
+        return true;
+    }
+
+    /*
+        o médico pode marcar o utente como ausente (chamou e ele não estava)
+        ou colocar ele de volta na fila se ele aparecer
+    */
+
+    public function mudarEstado($novoEstado, $idMedico){
+        $permitido = [self::ESTADO_EM_ESPERA, self::ESTADO_AUSENTE];
+
+        if(!in_array($novoEstado, $permitido) || !in_array($this->estado, $permitido)){
+            $this->addError('estado', 'Não é possível mudar para esse estado.');
+            return false;
+        }
+
+        $this->estado = $novoEstado;
+        $this->id_medico_alteracao = $idMedico;
+        $this->data_alteracao = date('Y-m-d H:i:s');
+
+        if(!$this->save(false)){
+            return false;
+        }
+
+        $this->notificarUtente('estado_alterado', 'O estado da sua triagem mudou', 'Estado atual: ' . $this->nomeEstado() . '.');
+        return true;
+    }
+
+    public function notificarUtente($tipo, $titulo, $mensagem){
+        $notificacao = new Notificacao();
+        $notificacao->id_utente = $this->id_utente;
+        $notificacao->id_triagem = $this->id;
+        $notificacao->tipo = $tipo;
+        $notificacao->titulo = $titulo;
+        $notificacao->mensagem = $mensagem;
+        $notificacao->data_criacao = date('Y-m-d H:i:s');
+        return $notificacao->save();
     }
 
 }
