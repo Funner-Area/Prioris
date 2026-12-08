@@ -60,23 +60,20 @@ class TriagemController extends \yii\web\Controller
     {
         $triagem = $this->findTriagem($id);
 
-        $idPrioridade = $this->request->post('id_prioridade');
-        $justificacao = $this->request->post('justificacao');
-
-        if($triagem->definirPrioridade($idPrioridade, Yii::$app->user->id, $justificacao)){
-            Yii::$app->session->setFlash('sucess', 'Prioridade guardada');
-            return $this->redirect(['fila']);
+        //o estado novo vem no POST (o botão "Marcar como ausente" / "Voltar a pôr na fila" manda-o)
+        if ($triagem->mudarEstado($this->request->post('estado'), Yii::$app->user->id)) {
+            Yii::$app->session->setFlash('success', 'Estado alterado para: ' . $triagem->nomeEstado() . '.');
+        } else {
+            Yii::$app->session->setFlash('error', implode(' ', $triagem->getFirstErrors()));
         }
 
-        //se deu erro mostra a mensagem que o modelo escreveu
-        Yii::$app->session->setFlash('error', implode(' ', $triagem->getFirstErrors()));
         return $this->redirect(['ver', 'id' => $id]);
     }
 
     public function actionFila()
     {
         $dataProvider = new ActiveDataProvider([
-            'query' => Triagem::porConfirmar(),
+            'query' => Triagem::fila(),
             'pagination' => false,
             'sort' => false, //a ordem é sempre a do modelo, não deixa ordernar pelos titulos
         ]);
