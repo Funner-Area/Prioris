@@ -24,8 +24,10 @@ class TriagemController extends \yii\web\Controller
             'access' => [
                 'class' => AccessControl::class,
                 'rules' => [
-                    'allow' => true,
-                    'roles' => ['updatePreTriagem'],
+                    [
+                        'allow' => true,
+                        'roles' => ['updatePreTriagem'],
+                    ],
                 ],
             ],
 
@@ -93,6 +95,7 @@ class TriagemController extends \yii\web\Controller
         return $this->render('por-confirmar', ['dataProvider' => $dataProvider]);
     }
 
+    //COMENTAR DEPOIS
     public function actionVer($id)
     {
         $triagem = $this->findTriagem($id);

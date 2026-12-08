@@ -7,7 +7,16 @@ use common\models\Triagem;
 /** @var common\models\Triagem $triagem */
 
 $this->title = 'Resultado da pré-triagem';
-$prioridade = $triagem->prioridadeSugerida; //relação que o gii criou
+//COMENTAR DEPOIS
+
+
+//se o médico ja confirmou mostra a confirmada, senão mostra a sugerida (que ainda é provisória)
+$prioridade = $triagem->prioridadeConfirmada;
+$confirmada = true;
+if ($prioridade === null) {
+    $prioridade = $triagem->prioridadeSugerida;
+    $confirmada = false;
+}
 ?>
 <div class="container py-5" style="max-width: 720px">
 
@@ -31,21 +40,43 @@ $prioridade = $triagem->prioridadeSugerida; //relação que o gii criou
                 <span style="display:inline-block; width:48px; height:48px; border-radius:50%;
                              background-color: <?= Html::encode($prioridade->cor) ?>"></span>
                 <div>
-                    <div class="text-muted small">Prioridade sugerida</div>
+                    <?php if ($confirmada): ?>
+                        <div class="text-muted small">Prioridade confirmada</div>
+                    <?php else: ?>
+                        <div class="text-muted small">Prioridade sugerida</div>
+                    <?php endif; ?>
                     <div class="fs-3 fw-bold"><?= Html::encode($prioridade->nome) ?></div>
                     <div class="text-muted">Tempo-alvo de atendimento: <?= $prioridade->tempo_alvo_min ?> min</div>
                 </div>
             </div>
         </div>
 
-        <!-- ainda é provisória até o médico confirmar -->
-        <p class="text-muted">
-            Esta prioridade é <strong>provisória</strong> e vai ser confirmada por um profissional de saúde.
-        </p>
+        <?php if (!$confirmada): ?>
+            <p class="text-muted">
+                Esta prioridade é <strong>provisória</strong> e vai ser confirmada por um profissional de saúde.
+            </p>
+        <?php endif; ?>
 
     <?php else: ?>
         <div class="alert alert-info">
             A sua pré-triagem foi submetida e vai ser avaliada por um profissional de saúde.
+        </div>
+    <?php endif; ?>
+
+    <!-- estado e posição na fila -->
+    <?php if ($triagem->estado !== Triagem::ESTADO_CANCELADA): ?>
+        <p><strong>Estado:</strong> <?= Html::encode($triagem->nomeEstado()) ?></p>
+    <?php endif; ?>
+
+    <?php if ($triagem->posicaoNaFila() !== null): ?>
+        <div class="alert alert-primary">
+            Está na posição <strong><?= $triagem->posicaoNaFila() ?></strong> da fila de atendimento.
+        </div>
+    <?php endif; ?>
+
+    <?php if ($triagem->estado === Triagem::ESTADO_AUSENTE): ?>
+        <div class="alert alert-warning">
+            Foi chamado e não estava presente. Dirija-se à receção.
         </div>
     <?php endif; ?>
 

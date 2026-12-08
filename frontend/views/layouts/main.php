@@ -93,8 +93,8 @@ $route = Yii::$app->controller->route;
                         $menuItems[] = ['label' => 'Meu Perfil', 'url' => '#'];
                     }
                     if(Yii::$app->user->can('medico')){
-                        $menuItems[] = ['label' => 'Pré-triagens por confirmar', 'url' => '#'];
-                        $menuItems[] = ['label' => 'Fila de atendimento', 'url' => '#'];
+                        $menuItems[] = ['label' => 'Pré-triagens por confirmar', 'url' => ['/triagem/por-confirmar']];
+                        $menuItems[] = ['label' => 'Fila de atendimento', 'url' => ['/triagem/fila']];
                         $menuItems[] = ['label' => 'Atendimentos', 'url' => '#'];
                     }
                     if(Yii::$app->user->can('admin')){
