@@ -330,7 +330,7 @@ class Triagem extends \yii\db\ActiveRecord
     }
 
     public static function iniciar($idUtente, Fluxograma $fluxograma){
-        $triagem = new self();
+        $triagem = new Triagem();
         $triagem->id_utente = $idUtente;
         $triagem->id_fluxograma = $fluxograma->id;
         $triagem->queixa_principal = $fluxograma->nome; //queixa é meio que o fluxograma escolhido

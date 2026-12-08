@@ -3,6 +3,7 @@
 use yii\helpers\Html;
 use yii\widgets\DetailView;
 use yii\grid\GridView;
+use common\models\Fluxograma;
 
 /** @var yii\web\View $this */
 /** @var common\models\Fluxograma $model */
@@ -34,7 +35,19 @@ $this->params['breadcrumbs'][] = $this->title;
             'id',
             'nome',
             'descricao',
-            'ativo',
+            //'ativo',
+            [
+                'attribute' => 'Ativo',
+                'label' => 'Status',
+
+                'value' => function(Fluxograma $model){
+                    if($model->ativo == 10){
+                        return 'Desativado';
+                    } else {
+                        return 'Ativo';
+                    }
+                }
+            ],
             'data_criacao',
         ],
     ]) ?>
