@@ -23,6 +23,8 @@ $route = Yii::$app->controller->route;
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
         <?php $this->registerCsrfMetaTags() ?>
         <title><?= Html::encode($this->title) ?></title>
+        <!-- o ícone que aparece no separador do browser -->
+        <link rel="icon" type="image/png" href="<?= Yii::$app->request->baseUrl ?>/img/favicon.png">
         <?php $this->head() ?>
     </head>
     <body class="d-flex flex-column h-100">
@@ -70,7 +72,9 @@ $route = Yii::$app->controller->route;
             <div class="container">
                 <?php
                 NavBar::begin([
-                        'brandLabel' => '<h1 class="text-primary mb-0"><i class="fas fa-heartbeat me-2"></i> Prioris</h1>',
+                        'brandLabel' => '<h1 class="mb-0 d-flex align-items-center" style="color: #0c3c70; font-weight: 800">'
+                            . '<img src="' . Yii::$app->request->baseUrl . '/img/logo-icone.png" alt="Prioris" style="height: 48px" class="me-2">'
+                            . 'Prioris</h1>', //o logo novo (a cruz com as cores das prioridades) + o nome
                         'brandUrl' => Yii::$app->homeUrl,
                         'brandOptions' => ['class' => 'p-0'],
                         'options' => ['class' => 'navbar navbar-expand-lg navbar-light'],
