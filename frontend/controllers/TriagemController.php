@@ -70,32 +70,46 @@ class TriagemController extends \yii\web\Controller
         return $this->redirect(['ver', 'id' => $id]);
     }
 
+    /*
+        aqui é a fila de atendimento. o Triagem::fila() devolve a query das triagens em_espera
+        já ordenada (cor da prioridade e depois hora de chegada) e o ActiveDataProvider é que a executa
+        e entrega à GridView da view fila.php
+    */
     public function actionFila()
     {
         $dataProvider = new ActiveDataProvider([
             'query' => Triagem::fila(),
-            'pagination' => false,
+            'pagination' => false, //tradução = mostra tudo numa página, a fila não pode estar partida em páginas
             'sort' => false, //a ordem é sempre a do modelo, não deixa ordernar pelos titulos
         ]);
 
         return $this->render('fila', ['dataProvider' => $dataProvider]);
     }
 
+    /*
+        igual à fila mas com o Triagem::porConfirmar(), que são as triagens submetidas
+        (o utente já enviou e o médico ainda não confirmou). o risco grave aparece primeiro
+    */
     public function actionPorConfirmar()
     {
         $dataProvider = new ActiveDataProvider([
             'query' => Triagem::porConfirmar(),
-            'pagination' => false,
+            'pagination' => false, //tradução = mostra tudo numa página, a fila não pode estar partida em páginas
             'sort' => false, //a ordem é sempre a do modelo, não deixa ordernar pelos titulos
         ]);
 
         return $this->render('por-confirmar', ['dataProvider' => $dataProvider]);
     }
 
-    //COMENTAR DEPOIS
+    /*
+        aqui é a página de uma triagem para o médico avaliar.
+        basicamente vai buscar a triagem, as respostas que o utente deu e a lista das prioridades
+        para o dropdown, e manda tudo para a view ver.php
+    */
     public function actionVer($id)
     {
         $triagem = $this->findTriagem($id);
+            //tradução = vai buscar a triagem pelo id (se não existir dá 404)
 
         //as respostas que o utente deu (master/detail triagem -> respostas)
         $repostas = new ActiveDataProvider([
@@ -108,6 +122,7 @@ class TriagemController extends \yii\web\Controller
         $prioridades = [];
         foreach (Prioridade::find()->where(['ativa' => 1])->orderBy('nivel')->all() as $p){
             $prioridades[$p->id] = $p->nome;
+                //tradução = para cada prioridade ativa mete no array a chave = id e o valor = nome (ex: [1 => 'Vermelho'])
         }
 
         return $this->render('ver', [
@@ -117,6 +132,7 @@ class TriagemController extends \yii\web\Controller
         ]);
     }
 
+    //procura a triagem pelo id, se não existir manda um erro 404 em vez de rebentar a página
     protected function findTriagem($id){
         $triagem = Triagem::findOne($id);
 

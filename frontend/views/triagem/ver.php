@@ -9,7 +9,12 @@ use common\models\Triagem;
 /** @var yii\data\ActiveDataProvider $respostas */
 /** @var array $prioridades */
 
-//COMENTAR DEPOIS
+/*
+    aqui é a página onde o médico abre uma triagem (vem do botão Avaliar ou do Ver da fila).
+    basicamente tem 3 partes: os dados da triagem, as respostas que o utente deu (master/detail)
+    e em baixo o formulário para confirmar/alterar a prioridade e os botões do estado.
+    o $triagem, o $respostas e o $prioridades vêm do actionVer do TriagemController
+*/
 
 $this->title = 'Triagem #' . $triagem->id;
 
@@ -32,12 +37,14 @@ if ($triagem->estado === Triagem::ESTADO_SUBMETIDA) {
     <h1 class="mb-4"><?= Html::encode($this->title) ?></h1>
 
     <?= $this->render('_mensagens') ?>
+        <!-- tradução = mostra as mensagens do setFlash (ex: erro da justificação) -->
 
+    <!-- se alguma resposta tinha alerta grave avisa o médico logo no topo -->
     <?php if ($triagem->risco_grave): ?>
         <div class="alert alert-danger"><strong>Risco grave:</strong> o utente escolheu respostas com alerta grave.</div>
     <?php endif; ?>
 
-    <!-- dados da triagem -->
+    <!-- dados da triagem, o utente, a prioridadeSugerida e a prioridadeConfirmada vêm pelas relações -->
     <table class="table">
         <tr><th style="width: 220px">Utente</th><td><?= Html::encode($triagem->utente->username) ?></td></tr>
         <tr><th>Queixa</th><td><?= Html::encode($triagem->queixa_principal) ?></td></tr>
@@ -47,6 +54,7 @@ if ($triagem->estado === Triagem::ESTADO_SUBMETIDA) {
         <tr><th>Pontos</th><td><?= $triagem->pontuacao_total ?></td></tr>
         <tr><th>Prioridade sugerida</th><td><?= $this->render('_prioridade', ['prioridade' => $triagem->prioridadeSugerida]) ?></td></tr>
         <tr><th>Prioridade confirmada</th><td><?= $this->render('_prioridade', ['prioridade' => $triagem->prioridadeConfirmada]) ?></td></tr>
+        <!-- a justificação e a última alteração só aparecem se existirem -->
         <?php if ($triagem->justificacao_alteracao): ?>
             <tr><th>Justificação</th><td><?= Html::encode($triagem->justificacao_alteracao) ?></td></tr>
         <?php endif; ?>
@@ -58,7 +66,10 @@ if ($triagem->estado === Triagem::ESTADO_SUBMETIDA) {
         <?php endif; ?>
     </table>
 
-    <!-- as respostas do utente (master/detail) -->
+    <!--
+        as respostas do utente (master/detail): o pai é a triagem e os filhos são as respostas_triagem.
+        cada $resposta só tem ids, por isso vai pelas relações pergunta e opcao buscar o texto e os pontos
+    -->
     <h3 class="mt-4">Respostas da pré-triagem</h3>
     <?= GridView::widget([
         'dataProvider' => $respostas,
@@ -96,7 +107,11 @@ if ($triagem->estado === Triagem::ESTADO_SUBMETIDA) {
         ],
     ]) ?>
 
-    <!-- confirmar / alterar a prioridade -->
+    <!--
+        confirmar / alterar a prioridade, só aparece se ainda está submetida ou em_espera
+        (depois de chamada ou concluída já não dá para mexer na prioridade).
+        o form manda o id_prioridade e a justificacao por POST para o actionConfirmar
+    -->
     <?php if ($triagem->estado === Triagem::ESTADO_SUBMETIDA || $triagem->estado === Triagem::ESTADO_EM_ESPERA): ?>
         <div class="card mt-4">
             <div class="card-body">
@@ -106,6 +121,7 @@ if ($triagem->estado === Triagem::ESTADO_SUBMETIDA) {
                     <div class="mb-3">
                         <label class="form-label">Prioridade</label>
                         <?= Html::dropDownList('id_prioridade', $selecionada, $prioridades, ['class' => 'form-select']) ?>
+                            <!-- tradução = dropdown com o nome 'id_prioridade', já com a $selecionada escolhida, e as opções do $prioridades -->
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Justificação (obrigatória se mudar a prioridade)</label>
@@ -117,7 +133,10 @@ if ($triagem->estado === Triagem::ESTADO_SUBMETIDA) {
         </div>
     <?php endif; ?>
 
-    <!-- mudar o estado -->
+    <!--
+        mudar o estado: os botões mandam um POST para o actionEstado com o estado novo nos params.
+        em espera só pode ir para ausente, e ausente só pode voltar para em espera
+    -->
     <div class="mt-4">
         <?php if ($triagem->estado === Triagem::ESTADO_EM_ESPERA): ?>
             <?= Html::a('Marcar como ausente', ['estado', 'id' => $triagem->id], [
