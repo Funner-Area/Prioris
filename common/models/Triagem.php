@@ -202,6 +202,13 @@ class Triagem extends \yii\db\ActiveRecord
         return $this->hasOne(User::class, ['id' => 'id_utente']);
     }
 
+    /*
+        relação feita a mão, como criei a table de atendimentos depois, se eu fizesse overwrite neste ficheiro eu ia perder todos meus metoods
+
+    */
+    public function getAtendimento(){
+        return $this->hasOne(Atendimento::class, ['id_triagem' => 'id']);
+    }
 
     /**
      * column estado ENUM value labels
@@ -627,6 +634,25 @@ class Triagem extends \yii\db\ActiveRecord
         $notificacao->mensagem = $mensagem;
         $notificacao->data_criacao = date('Y-m-d H:i:s');
         return $notificacao->save();
+    }
+
+    /*
+        PARTE DO ATENDIMENTO
+    */
+    /*
+        o médico chama o utente que está na fila para a sala dele.
+        cria o atendimento, a triagem passa para em_atendimento e o utente é avisado da sala
+    */
+
+    public function chamar($idMedico){
+        if($this->estado !== self::ESTADO_EM_ESPERA){
+            $this->addError('estado', 'Só dá para chamar utentes que estão na fila.');
+            return false;
+        }
+
+        //o médico tem que ter uma sala, caso contrário o utente não saberá para onde ir quando for chamado
+
+        $perfil = UserProfile::findOne(['user_id' => $idMedico]);
     }
 
 }
