@@ -12,7 +12,11 @@ return [
     'basePath' => dirname(__DIR__),
     'controllerNamespace' => 'backend\controllers',
     'bootstrap' => ['log'],
-    'modules' => [],
+    'modules' => [
+        'api' => [
+            'class' => 'backend\modules\api\ModuleAPI',
+        ],
+    ],
 
     //só quem tem o acessoBackOffice (o admin) entra no backend, isto protege todas as páginas de uma vez
     //quem não tem faz logout e vai para o front, igual ao que fizemos no SiteController
@@ -49,8 +53,24 @@ return [
                     ]
                 ],
         ],
+
+        'urlManager' => [
+            'enablePrettyUrl' => true,
+            'showScriptName' => false,
+            'rules' => [
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => 'api/prioridade',
+                    'pluralize' => true,
+                ],
+            ],
+        ],
+
         'request' => [
             'csrfParam' => '_csrf-backend',
+            'parsers' => [
+                'application/json' => 'yii\web\JsonParser',
+            ],
         ],
         'user' => [
             'identityClass' => 'common\models\User',
