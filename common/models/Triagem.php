@@ -653,6 +653,92 @@ class Triagem extends \yii\db\ActiveRecord
         //o médico tem que ter uma sala, caso contrário o utente não saberá para onde ir quando for chamado
 
         $perfil = UserProfile::findOne(['user_id' => $idMedico]);
+        if($perfil === null || $perfil->id_sala === null){
+            $this->addError('Ainda não tem uma sala associada. Peça ao administrador.');
+            return false;
+        }
+
+        $atendimento = $this->atendimento;
+        if($atendimento === null){
+            $atendimento = new Atendimento();
+            $atendimento->id_triagem = $this->id;
+        }
+        $atendimento->id_medico = $idMedico;
+        $atendimento->id_sala = $perfil->id_sala;
+        $atendimento->data_hora_chamada = date('Y-m-d H:i:s');
+        $atendimento->data_hora_inicio = null;
+
+        if(!$atendimento->save()){
+            $this->addError('estado', 'Não foi possível criar o atendimento');
+            return false;
+        }
+
+        $this->estado = self::ESTADO_EM_ATENDIMENTO;
+        $this->data_alteracao = date('Y-m-d H:i:s');
+        $this->save(false);
+
+        $this->notificarUtente(Notificacao::TIPO_CHAMADA, 'Foi chamado!', 'Dirija-se a sala: ' . $perfil->sala->localizacao . '.');
+        return true;
+
+
+    }
+
+
+    public function iniciarAtendimento(){
+        $atendimento = $this->atendimento;
+
+        if($this->estava !== self::ESTADO_EM_ATENDIMENTO || $atendimento === null || $atendimento->data_hora_inicio !== null){
+            $this->addError('estado', 'Este atendimento não pode ser iniciado.');
+            return false;
+        }
+
+        $atendimento->data_hora_inicio = date('Y-m-d H:i:s');
+        return $atendimento->save(false);
+    }
+
+    public function concluirAtendimento($decisao){
+        $atendimento = $this->atendimento;
+
+        if($this->estado !== self::ESTADO_EM_ATENDIMENTO || $atendimento === null || $atendimento->data_hora_inicio === null){
+            $this->addError('estado', 'Primeiro tem de iniciar o atendimento');
+            return false;
+        }
+
+        //só aceita uma das decisões que existem
+        if(!array_key_exists($decisao, Atendimento::decisoes())){
+            $this->addError('estado', 'Escolha uma decisão');
+            return false;
+        }
+
+        $atendimento->decisao = $decisao;
+        $atendimento->data_hora_fim = date('Y-m-d H:i:s');
+        $atendimento->save(false);
+
+        $this->estado = self::ESTADO_CONCLUIDA;
+        $this->data_alteracao = date('Y-m-d H:i:s');
+        $this->save(false);
+
+        $this->notificarUtente(Notificacao::TIPO_PRIORIDADE_ALTERADA, 'Atendimento concluido', 'O seu atendimento foi concluido');
+        return true;
+    }
+
+    //foi chamado mas não apareceu na sala, fica ausente (o medico depois pode voltar a pô-lo na fila)
+
+    public function naoCompareceu($idMedico){
+        $atendimento = $this->atendimento;
+
+        if($this->estado !== self::ESTADO_EM_ATENDIMENTO || $atendimento === null || $atendimento->data_hora_inicio !== null){
+            $this->addError('estado', 'Só dá para marcar ausente antes de iniciar o atendimento.');
+            return false;
+        }
+
+        $this->estado = self::ESTADO_AUSENTE;
+        $this->id_medico_alteracao = $idMedico;
+        $this->data_alteracao = date('Y-m-d H:i:s');
+        $this->save(false);
+
+        $this->notificarUtente(Notificacao::TIPO_ESTADO_ALTERADO, 'Não compareceu', 'Foi chamado e não estava presente. Dirija-se à receção.');
+        return true;
     }
 
 }
