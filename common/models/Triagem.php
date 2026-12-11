@@ -653,6 +653,43 @@ class Triagem extends \yii\db\ActiveRecord
         //o médico tem que ter uma sala, caso contrário o utente não saberá para onde ir quando for chamado
 
         $perfil = UserProfile::findOne(['user_id' => $idMedico]);
+        if($perfil === null || $perfil->id_sala === null){
+            $this->addError('estado', 'Ainda não tem uma sala associada. Peça ao administrador.');
+            return false;
+        }
+
+        //se ja foi chamado antes e faltou, reaproveita o atendimento (o id_triagem é unico)
+        $atendimento = $this->atendimento;
+        if($atendimento === null){
+            $atendimento = new Atendimento();
+            $atendimento->id_triagem = $this->id;
+        }
+
+        $atendimento->id_medico = $idMedico;
+        $atendimento->id_sala = $perfil->id_sala;
+        $atendimento->data_hora_chamada = date('Y-m-d H:i:s');
+        $atendimento->data_hora_inicio = null;
+
+        if(!$atendimento->save()){
+            $this->addError('estado', 'Não foi possível criar o atendimento.');
+            return false;
+        }
+
+        $this->estado = self::ESTADO_EM_ATENDIMENTO;
+        $this->data_alteracao = date('Y-m-d H:i:s');
+        $this->save(false);
+        $this->notificarUtente(Notificacao::TIPO_CHAMADA, 'Foi chamado', 'Dirija-se a sala: ' . $perfil->sala->localizacao . '.');
+        return true;
+    }
+
+    //o utente chegou a sala e o medico inicia a consulta
+    public function iniciarAtendimento(){
+        $atendimento = $this->atendimento;
+
+        if($this->estado !== self::ESTADO_EM_ATENDIMENTO || $atendimento === null || $atendimento->data_hora_inicio !== null){
+            $this->addError('estado', 'Este atendimento não pode ser iniciado.');
+            return false;
+        }
     }
 
 }
