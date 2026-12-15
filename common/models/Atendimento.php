@@ -180,7 +180,7 @@ class Atendimento extends \yii\db\ActiveRecord
         $this->decisao = self::DECISAO_OBSERVACAO;
     }
 
-    public static function desicoes(){
+    public static function decisoes(){
         return [
             self::DECISAO_ALTA => 'Alta',
             self::DECISAO_INTERNAMENTO => 'Internamento',

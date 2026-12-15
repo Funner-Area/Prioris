@@ -691,6 +691,53 @@ class Triagem extends \yii\db\ActiveRecord
             $this->addError('estado', 'Este atendimento não pode ser iniciado.');
             return false;
         }
+        $atendimento->data_hora_inicio = date('Y-m-d H:i:s');
+        return $atendimento->save(false);
+    }
+
+    public function concluirAtendimento($decisao, $observacao){
+        $atendimento = $this->atendimento;
+
+        if($this->estado !== self::ESTADO_EM_ATENDIMENTO || $atendimento === null || $atendimento->data_hora_inicio === null){
+            $this->addError('estado', 'Primeiro tem de iniciar o atendimento.');
+            return false;
+        }
+
+        //só aceita uma das decisões que existem
+        if(!array_key_exists($decisao, Atendimento::decisoes())){
+            $this->addError('estado', 'Escolha uma decisão.');
+            return false;
+        }
+
+        $atendimento->decisao = $decisao;
+        $atendimento->observacao = $observacao;
+        $atendimento->data_hora_fim = date('Y-m-d H:i:s');
+
+        if(!$atendimento->save(false)){
+            return false;
+        }
+
+        $this->estado = self::ESTADO_CONCLUIDA;
+        $this->data_alteracao = date('Y-m-d H:i:s');
+        return $this->save(false);
+    }
+
+    public function naoComparece($idMedico){
+        $atendimento = $this->atendimento;
+
+        if($this->estado !== self::ESTADO_EM_ATENDIMENTO || $atendimento === null || atendimento->data_hora_inicio !== null){
+           $this->addError('estado', 'Só dá para marcar ausente antes de iniciar o atendimento');
+           return false;
+        }
+
+        $this->estado = self::ESTADO_AUSENTE;
+        $this->id_medico_alteracao = $idMedico;
+        $this->data_alteracao = date('Y-m-d H:i:s');
+        $this->save(false);
+
+        $this->notificarUtente(Notificacao::TIPO_ESTADO_ALTERADO, 'Não compareceu', 'Foi chamado e não estava presente. Dirija-se à receção.');
+        return true;
+
     }
 
 }
