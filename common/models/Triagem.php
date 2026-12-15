@@ -654,28 +654,45 @@ class Triagem extends \yii\db\ActiveRecord
 
         $perfil = UserProfile::findOne(['user_id' => $idMedico]);
         if($perfil === null || $perfil->id_sala === null){
+<<<<<<< HEAD
             $this->addError('Ainda não tem uma sala associada. Peça ao administrador.');
             return false;
         }
 
+=======
+            $this->addError('estado', 'Ainda não tem uma sala associada. Peça ao administrador.');
+            return false;
+        }
+
+        //se ja foi chamado antes e faltou, reaproveita o atendimento (o id_triagem é unico)
+>>>>>>> 970edaa83a72ff89ea0634cbbb4a3f7c5d0715f8
         $atendimento = $this->atendimento;
         if($atendimento === null){
             $atendimento = new Atendimento();
             $atendimento->id_triagem = $this->id;
         }
+<<<<<<< HEAD
+=======
+
+>>>>>>> 970edaa83a72ff89ea0634cbbb4a3f7c5d0715f8
         $atendimento->id_medico = $idMedico;
         $atendimento->id_sala = $perfil->id_sala;
         $atendimento->data_hora_chamada = date('Y-m-d H:i:s');
         $atendimento->data_hora_inicio = null;
 
         if(!$atendimento->save()){
+<<<<<<< HEAD
             $this->addError('estado', 'Não foi possível criar o atendimento');
+=======
+            $this->addError('estado', 'Não foi possível criar o atendimento.');
+>>>>>>> 970edaa83a72ff89ea0634cbbb4a3f7c5d0715f8
             return false;
         }
 
         $this->estado = self::ESTADO_EM_ATENDIMENTO;
         $this->data_alteracao = date('Y-m-d H:i:s');
         $this->save(false);
+<<<<<<< HEAD
 
         $this->notificarUtente(Notificacao::TIPO_CHAMADA, 'Foi chamado!', 'Dirija-se a sala: ' . $perfil->sala->localizacao . '.');
         return true;
@@ -741,6 +758,18 @@ class Triagem extends \yii\db\ActiveRecord
         return true;
 
 
+        $this->notificarUtente(Notificacao::TIPO_CHAMADA, 'Foi chamado', 'Dirija-se a sala: ' . $perfil->sala->localizacao . '.');
+        return true;
+    }
+
+    //o utente chegou a sala e o medico inicia a consulta
+    public function iniciarAtendimento(){
+        $atendimento = $this->atendimento;
+
+        if($this->estado !== self::ESTADO_EM_ATENDIMENTO || $atendimento === null || $atendimento->data_hora_inicio !== null){
+            $this->addError('estado', 'Este atendimento não pode ser iniciado.');
+            return false;
+        }
     }
 
 }
