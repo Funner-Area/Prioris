@@ -38,7 +38,7 @@ $route = Yii::$app->controller->route;
                     <div class="col-lg-8 text-center text-lg-start mb-lg-0">
                         <div class="d-flex flex-wrap">
                             <div class="border-end border-primary pe-3">
-                                <a href="#" class="text-muted small"><i class="fas fa-map-marker-alt text-primary me-2"></i>Onde estamos</a>
+                                <a href="#" class="text-muted small"><i class="fas fa-map-marker-alt text-primary me-2"></i>Leiria, Centro</a>
                             </div>
                             <div class="ps-3">
                                 <a href="mailto:<?= Html::encode(Yii::$app->params['supportEmail']) ?>" class="text-muted small"><i class="fas fa-envelope text-primary me-2"></i><?= Html::encode(Yii::$app->params['supportEmail']) ?></a>
