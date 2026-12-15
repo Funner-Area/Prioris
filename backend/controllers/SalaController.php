@@ -4,6 +4,8 @@ namespace backend\controllers;
 
 use common\models\Sala;
 use backend\models\SalaSearch;
+use common\models\UserProfile;
+use yii\data\ActiveDataProvider;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
@@ -55,6 +57,13 @@ class SalaController extends Controller
      */
     public function actionView($id)
     {
+
+        $model = $this->findModel($id);
+
+        $medicos = new ActiveDataProvider([
+            'query' => UserProfile::find()->where(['id_sala' => $id]),
+            'pagination' => false,
+        ]);
         return $this->render('view', [
             'model' => $this->findModel($id),
         ]);

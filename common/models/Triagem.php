@@ -739,6 +739,8 @@ class Triagem extends \yii\db\ActiveRecord
 
         $this->notificarUtente(Notificacao::TIPO_ESTADO_ALTERADO, 'Não compareceu', 'Foi chamado e não estava presente. Dirija-se à receção.');
         return true;
+
+
     }
 
 }
