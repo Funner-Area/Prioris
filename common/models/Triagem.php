@@ -655,57 +655,40 @@ class Triagem extends \yii\db\ActiveRecord
 
         $perfil = UserProfile::findOne(['user_id' => $idMedico]);
         if($perfil === null || $perfil->id_sala === null){
-<<<<<<< HEAD
-            $this->addError('Ainda não tem uma sala associada. Peça ao administrador.');
-            return false;
-        }
-
-=======
             $this->addError('estado', 'Ainda não tem uma sala associada. Peça ao administrador.');
             return false;
         }
 
         //se ja foi chamado antes e faltou, reaproveita o atendimento (o id_triagem é unico)
->>>>>>> 970edaa83a72ff89ea0634cbbb4a3f7c5d0715f8
         $atendimento = $this->atendimento;
         if($atendimento === null){
             $atendimento = new Atendimento();
             $atendimento->id_triagem = $this->id;
         }
-<<<<<<< HEAD
-=======
 
->>>>>>> 970edaa83a72ff89ea0634cbbb4a3f7c5d0715f8
         $atendimento->id_medico = $idMedico;
         $atendimento->id_sala = $perfil->id_sala;
         $atendimento->data_hora_chamada = date('Y-m-d H:i:s');
         $atendimento->data_hora_inicio = null;
 
         if(!$atendimento->save()){
-<<<<<<< HEAD
-            $this->addError('estado', 'Não foi possível criar o atendimento');
-=======
             $this->addError('estado', 'Não foi possível criar o atendimento.');
->>>>>>> 970edaa83a72ff89ea0634cbbb4a3f7c5d0715f8
             return false;
         }
 
         $this->estado = self::ESTADO_EM_ATENDIMENTO;
         $this->data_alteracao = date('Y-m-d H:i:s');
         $this->save(false);
-<<<<<<< HEAD
 
         $this->notificarUtente(Notificacao::TIPO_CHAMADA, 'Foi chamado!', 'Dirija-se a sala: ' . $perfil->sala->localizacao . '.');
         return true;
-
-
     }
 
-
+    //o utente chegou a sala e o medico inicia a consulta
     public function iniciarAtendimento(){
         $atendimento = $this->atendimento;
 
-        if($this->estava !== self::ESTADO_EM_ATENDIMENTO || $atendimento === null || $atendimento->data_hora_inicio !== null){
+        if($this->estado !== self::ESTADO_EM_ATENDIMENTO || $atendimento === null || $atendimento->data_hora_inicio !== null){
             $this->addError('estado', 'Este atendimento não pode ser iniciado.');
             return false;
         }
@@ -757,67 +740,6 @@ class Triagem extends \yii\db\ActiveRecord
 
         $this->notificarUtente(Notificacao::TIPO_ESTADO_ALTERADO, 'Não compareceu', 'Foi chamado e não estava presente. Dirija-se à receção.');
         return true;
-
-
-        $this->notificarUtente(Notificacao::TIPO_CHAMADA, 'Foi chamado', 'Dirija-se a sala: ' . $perfil->sala->localizacao . '.');
-        return true;
-    }
-
-    //o utente chegou a sala e o medico inicia a consulta
-    public function iniciarAtendimento(){
-        $atendimento = $this->atendimento;
-
-        if($this->estado !== self::ESTADO_EM_ATENDIMENTO || $atendimento === null || $atendimento->data_hora_inicio !== null){
-            $this->addError('estado', 'Este atendimento não pode ser iniciado.');
-            return false;
-        }
-        $atendimento->data_hora_inicio = date('Y-m-d H:i:s');
-        return $atendimento->save(false);
-    }
-
-    public function concluirAtendimento($decisao, $observacao){
-        $atendimento = $this->atendimento;
-
-        if($this->estado !== self::ESTADO_EM_ATENDIMENTO || $atendimento === null || $atendimento->data_hora_inicio === null){
-            $this->addError('estado', 'Primeiro tem de iniciar o atendimento.');
-            return false;
-        }
-
-        //só aceita uma das decisões que existem
-        if(!array_key_exists($decisao, Atendimento::decisoes())){
-            $this->addError('estado', 'Escolha uma decisão.');
-            return false;
-        }
-
-        $atendimento->decisao = $decisao;
-        $atendimento->observacao = $observacao;
-        $atendimento->data_hora_fim = date('Y-m-d H:i:s');
-
-        if(!$atendimento->save(false)){
-            return false;
-        }
-
-        $this->estado = self::ESTADO_CONCLUIDA;
-        $this->data_alteracao = date('Y-m-d H:i:s');
-        return $this->save(false);
-    }
-
-    public function naoComparece($idMedico){
-        $atendimento = $this->atendimento;
-
-        if($this->estado !== self::ESTADO_EM_ATENDIMENTO || $atendimento === null || atendimento->data_hora_inicio !== null){
-           $this->addError('estado', 'Só dá para marcar ausente antes de iniciar o atendimento');
-           return false;
-        }
-
-        $this->estado = self::ESTADO_AUSENTE;
-        $this->id_medico_alteracao = $idMedico;
-        $this->data_alteracao = date('Y-m-d H:i:s');
-        $this->save(false);
-
-        $this->notificarUtente(Notificacao::TIPO_ESTADO_ALTERADO, 'Não compareceu', 'Foi chamado e não estava presente. Dirija-se à receção.');
-        return true;
-
     }
 
 }
