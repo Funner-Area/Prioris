@@ -22,7 +22,7 @@ return [
     //quem não tem faz logout e vai para o front, igual ao que fizemos no SiteController
     'as access' => [
         'class' => \yii\filters\AccessControl::class,
-        'except' => ['site/login', 'site/error', 'site/logout', 'gii/*', 'debug/*'],
+        'except' => ['site/login', 'site/error', 'site/logout', 'gii/*', 'debug/*','api/*'],
         'rules' => [
             [
                 'allow' => true,
@@ -58,6 +58,10 @@ return [
             'enablePrettyUrl' => true,
             'showScriptName' => false,
             'rules' => [
+                'POST api/login' => 'api/auth/login',
+                'POST api/logout' => 'api/auth/logout',
+                'GET api/me' => 'api/auth/me',
+                'POST api/refresh' => 'api/auth/refresh',
                 [
                     'class' => 'yii\rest\UrlRule',
                     'controller' => 'api/prioridade',
