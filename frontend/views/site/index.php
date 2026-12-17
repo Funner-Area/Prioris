@@ -20,7 +20,12 @@ $this->title = 'Prioris';
                                 <h1 class="display-1 text-white mb-4">Prioridade a quem mais precisa</h1>
                                 <p class="mb-5 fs-5">Faça a pré-triagem online, acompanhe a sua prioridade e seja avisado quando estiver a chegar a sua vez de ser atendido.</p>
                                 <div class="d-flex justify-content-center justify-content-md-start flex-shrink-0 mb-4">
-                                    <a class="btn btn-light rounded-pill py-3 px-4 px-md-5 me-2" href="#"><i class="fas fa-clipboard-list me-2"></i> Pré-triagem</a>
+                                    <a class="btn btn-light rounded-pill py-3 px-4 px-md-5 me-2"
+                                       href="<?= \yii\helpers\Url::to(Yii::$app->user->isGuest
+                                           ? ['site/login']
+                                           : ['pre-triagem/index']) ?>">
+                                        <i class="fas fa-clipboard-list me-2"></i> Pré-triagem
+                                    </a>
                                     <?= Html::a('Saber mais', ['/site/about'], ['class' => 'btn btn-dark rounded-pill py-3 px-4 px-md-5 ms-2']) ?>
                                 </div>
                             </div>
