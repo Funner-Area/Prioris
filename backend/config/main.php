@@ -12,13 +12,17 @@ return [
     'basePath' => dirname(__DIR__),
     'controllerNamespace' => 'backend\controllers',
     'bootstrap' => ['log'],
-    'modules' => [],
+    'modules' => [
+        'api' => [
+            'class' => 'backend\modules\api\ModuleAPI',
+        ],
+    ],
 
     //só quem tem o acessoBackOffice (o admin) entra no backend, isto protege todas as páginas de uma vez
     //quem não tem faz logout e vai para o front, igual ao que fizemos no SiteController
     'as access' => [
         'class' => \yii\filters\AccessControl::class,
-        'except' => ['site/login', 'site/error', 'site/logout', 'gii/*', 'debug/*'],
+        'except' => ['site/login', 'site/error', 'site/logout', 'gii/*', 'debug/*','api/*'],
         'rules' => [
             [
                 'allow' => true,
@@ -49,8 +53,28 @@ return [
                     ]
                 ],
         ],
+
+        'urlManager' => [
+            'enablePrettyUrl' => true,
+            'showScriptName' => false,
+            'rules' => [
+                'POST api/login' => 'api/auth/login',
+                'POST api/logout' => 'api/auth/logout',
+                'GET api/me' => 'api/auth/me',
+                'POST api/refresh' => 'api/auth/refresh',
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => 'api/prioridade',
+                    'pluralize' => true,
+                ],
+            ],
+        ],
+
         'request' => [
             'csrfParam' => '_csrf-backend',
+            'parsers' => [
+                'application/json' => 'yii\web\JsonParser',
+            ],
         ],
         'user' => [
             'identityClass' => 'common\models\User',
