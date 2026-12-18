@@ -58,15 +58,16 @@ return [
             'enablePrettyUrl' => true,
             'showScriptName' => false,
             'rules' => [
-                'POST api/login' => 'api/auth/login',
-                'POST api/logout' => 'api/auth/logout',
-                'GET api/me' => 'api/auth/me',
-                'POST api/refresh' => 'api/auth/refresh',
+                //login (não é um CRUD, por isso pluralize false: fica api/auth/login)
                 [
                     'class' => 'yii\rest\UrlRule',
-                    'controller' => 'api/prioridade',
-                    'pluralize' => true,
+                    'controller' => 'api/auth',
+                    'pluralize' => false,
+                    'extraPatterns' => [
+                        'POST login' => 'login',
+                    ],
                 ],
+                ['class' => 'yii\rest\UrlRule', 'controller' => 'api/prioridade'],
             ],
         ],
 
@@ -97,14 +98,6 @@ return [
         'errorHandler' => [
             'errorAction' => 'site/error',
         ],
-        /*
-        'urlManager' => [
-            'enablePrettyUrl' => true,
-            'showScriptName' => false,
-            'rules' => [
-            ],
-        ],
-        */
     ],
     'params' => $params,
 ];

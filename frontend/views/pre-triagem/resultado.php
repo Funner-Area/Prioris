@@ -92,8 +92,25 @@ if ($prioridade === null) {
         </div>
     <?php endif; ?>
 
-    <!-- depois de cancelar já pode fazer outra, porque a cancelada já não conta como ativa -->
-    <?php if ($triagem->estado === Triagem::ESTADO_CANCELADA): ?>
+    <?php
+        /* aqui quando o médico chama o utente aparece a sala para onde tem de ir,
+           basicamente o chamar() pôs a triagem em em_atendimento e criou o atendimento com a sala do médico.
+           o $triagem->atendimento vai buscar esse atendimento (relação getAtendimento) e o ->sala a sala dele */
+    ?>
+    <?php if ($triagem->estado === Triagem::ESTADO_EM_ATENDIMENTO && $triagem->atendimento !== null): ?>
+        <div class="alert alert-success fs-5">
+            <strong>Foi chamado!</strong> Dirija-se à sala:
+            <strong><?= Html::encode($triagem->atendimento->sala->localizacao) ?></strong>
+        </div>
+    <?php endif; ?>
+
+    <!-- o médico concluiu o atendimento (escolheu a decisão no atendimento/ver) -->
+    <?php if ($triagem->estado === Triagem::ESTADO_CONCLUIDA): ?>
+        <div class="alert alert-secondary">O seu atendimento foi concluído.</div>
+    <?php endif; ?>
+
+    <!-- depois de cancelada ou concluída já pode fazer outra, porque essas já não contam como ativas -->
+    <?php if ($triagem->estado === Triagem::ESTADO_CANCELADA || $triagem->estado === Triagem::ESTADO_CONCLUIDA): ?>
         <?= Html::a('Fazer nova pré-triagem', ['index'], ['class' => 'btn btn-primary']) ?>
     <?php endif; ?>
 

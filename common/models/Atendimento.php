@@ -113,10 +113,10 @@ class Atendimento extends \yii\db\ActiveRecord
     public static function optsDecisao()
     {
         return [
-            self::DECISAO_ALTA => 'alta',
-            self::DECISAO_INTERNAMENTO => 'internamento',
-            self::DECISAO_TRANSFERENCIA => 'transferencia',
-            self::DECISAO_OBSERVACAO => 'observacao',
+            self::DECISAO_ALTA => 'Alta',
+            self::DECISAO_INTERNAMENTO => 'Internamento',
+            self::DECISAO_OBSERVACAO => 'Em observação',
+            self::DECISAO_TRANSFERENCIA => 'Transferencia',
         ];
     }
 
@@ -184,12 +184,12 @@ class Atendimento extends \yii\db\ActiveRecord
         return [
             self::DECISAO_ALTA => 'Alta',
             self::DECISAO_INTERNAMENTO => 'Internamento',
-            self::DECISAO_OBSERVACAO => 'Transferência',
-            self::DECISAO_TRANSFERENCIA => 'Em observação',
+            self::DECISAO_OBSERVACAO => 'Em observação',
+            self::DECISAO_TRANSFERENCIA => 'Transferência',
         ];
     }
 
-    public function nomeDesicao(){
+    public function nomeDecisao(){
         if($this->decisao === null){
             return '-';
         }

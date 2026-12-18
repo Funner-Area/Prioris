@@ -20,7 +20,16 @@ $this->title = 'Fila de Atendimento'
 ?>
 
 <div class ="container py-5">
-    <h1 class="mb-4"><?= Html::encode($this->title) ?></h1>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="m-0"><?= Html::encode($this->title) ?></h1>
+
+        <?php //chama o primeiro da fila, vai por POST porque cria o atendimento ?>
+        <?= Html::a('Chamar próximo', ['atendimento/chamar-proximo'], [
+            'class' => 'btn btn-primary btn-lg',
+            'data' => ['method' => 'post'],
+        ]) ?>
+    </div>
+
 
     <?= $this->render('_mensagens') ?>
         <!-- tradução = mostra as mensagens do setFlash (ex: "Prioridade guardada.") -->
@@ -88,8 +97,10 @@ $this->title = 'Fila de Atendimento'
                 'label' => '',
                 'format' => 'raw',
                 'value' => function (Triagem $model){
-                    return Html::a('Ver', ['ver', 'id' => $model->id], ['class' => 'btn btn-outline-primary btn-sm']);
+                    $ver = Html::a('Ver', ['ver', 'id' => $model->id], ['class' => 'btn btn-outline-primary btn-sm']);
                         //tradução = leva para o triagem/ver, onde dá para alterar a prioridade ou marcar ausente
+                    $chamar = Html::a('Chamar', ['atendimento/chamar', 'id' => $model->id], ['class' => 'btn btn-primary btn-sm', 'data' => ['method' => 'post'],]);
+                    return $ver . $chamar;
                 },
             ],
         ],

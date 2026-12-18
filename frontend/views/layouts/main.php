@@ -99,7 +99,7 @@ $route = Yii::$app->controller->route;
                     if(Yii::$app->user->can('medico')){
                         $menuItems[] = ['label' => 'Pré-triagens por confirmar', 'url' => ['/triagem/por-confirmar']];
                         $menuItems[] = ['label' => 'Fila de atendimento', 'url' => ['/triagem/fila']];
-                        $menuItems[] = ['label' => 'Atendimentos', 'url' => '#'];
+                        $menuItems[] = ['label' => 'Os meus atendimentos', 'url' => ['/atendimento/index']]; //os atendimentos que este médico fez (AtendimentoController)
                     }
                     if(Yii::$app->user->can('admin')){
                         $menuItems[] = ['label' => 'Back-Office', 'url' => '/Prioris/backend/web/index.php'];

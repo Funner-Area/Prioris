@@ -5,6 +5,8 @@ namespace backend\controllers;
 use common\models\Sala;
 use backend\models\SalaSearch;
 use common\models\UserProfile;
+use common\models\User;
+use Yii;
 use yii\data\ActiveDataProvider;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
@@ -27,6 +29,8 @@ class SalaController extends Controller
                     'class' => VerbFilter::className(),
                     'actions' => [
                         'delete' => ['POST'],
+                        'associar' => ['POST'],
+                        'desassociar' => ['POST'],
                     ],
                 ],
             ]
@@ -60,13 +64,59 @@ class SalaController extends Controller
 
         $model = $this->findModel($id);
 
+        //MASTER/DETAIL sala -> médicos: os perfis que têm esta sala
         $medicos = new ActiveDataProvider([
             'query' => UserProfile::find()->where(['id_sala' => $id]),
             'pagination' => false,
         ]);
+
+        $listaMedicos = [];
+        $ids = Yii::$app->authManager->getUserIdsByRole('medico');
+        foreach(User::find()->where(['id' => $ids])->all() as $user){
+            $listaMedicos[$user->id] = $user->username;
+        }
+
         return $this->render('view', [
-            'model' => $this->findModel($id),
+            'model' => $model,
+            'medicos' => $medicos,
+            'listaMedicos' => $listaMedicos,
         ]);
+    }
+
+    public function actionAssociar($id){
+        $this->findModel($id);
+        $idMedico = $this->request->post('id_medico');
+
+        if(!in_array($idMedico, Yii::$app->authManager->getUserIdsByRole('medico'))){
+            Yii::$app->session->setFlash('error', 'Escolha um médico.');
+            return $this->redirect(['view', 'id' => $id]);
+        }
+
+        $perfil = UserProfile::findOne(['user_id' => $idMedico]);
+
+        if($perfil === null){
+            $perfil = new UserProfile();
+            $perfil->user_id = $idMedico;
+            $perfil->nome = User::findOne($idMedico)->username;
+        }
+        $perfil->id_sala = $id;
+        $perfil->save(false);
+
+        Yii::$app->session->setFlash('success', 'Médico associado à sala.');
+        return $this->redirect(['view', 'id' => $id]);
+    }
+
+    //tira o médico desta sala
+    public function actionDesassociar($id){
+        $perfil = UserProfile::findOne(['user_id' => $this->request->post('id_medico'), 'id_sala' => $id]);
+
+        if($perfil !== null){
+            $perfil->id_sala = null;
+            $perfil->save(false);
+        }
+
+        return $this->redirect(['view', 'id' => $id]);
+
     }
 
     /**
