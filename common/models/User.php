@@ -75,6 +75,9 @@ class User extends ActiveRecord implements IdentityInterface
     /**
      * {@inheritdoc}
      */
+    //tradução = procura o utilizador ativo cujo auth_key é este token
+    /* Aqui é o que a API vai usar para saber quem fez o pedido,
+    basicamente a app manda ?access-token=... e o token é o auth_key do utilizador */
     public static function findIdentity($id)
     {
         return static::findOne(['id' => $id, 'status' => self::STATUS_ACTIVE]);
@@ -86,6 +89,15 @@ class User extends ActiveRecord implements IdentityInterface
     public static function findIdentityByAccessToken($token, $type = null)
     {
         return static::findOne(['auth_key' => $token, 'status' => self::STATUS_ACTIVE]);
+    }
+    /* aqui deixamos entrar com o username OU com o email,
+    basicamente primeiro procura pelo username e se não encontrar tenta pelo email */
+    public static function findByUsernameOrEmail($login){
+        $user = static::findOne(['username' => $login, 'status' => self::STATUS_ACTIVE]);
+        if($user === null){
+            $user = static::findOne(['email' => $login, 'status' => self::STATUS_ACTIVE]);
+        }
+        return $user;
     }
 
     /**
