@@ -711,6 +711,11 @@ class Triagem extends \yii\db\ActiveRecord
             return false;
         }
 
+        if($atendimento->formularioClinico === null){
+            $this->addError('error', 'Preencha o formulário clínico antes de concluir');
+            return false;
+        }
+
         $atendimento->decisao = $decisao;
         $atendimento->data_hora_fim = date('Y-m-d H:i:s');
         $atendimento->save(false);

@@ -196,4 +196,46 @@ class Atendimento extends \yii\db\ActiveRecord
 
         return self::decisoes()[$this->decisao];
     }
+    /*
+     * relacao feita a mao (o atendimento foi gerado antes da tabela formulario_clinico existir,
+     * se o gerasse outra vez no gii perdia as funcoes que fiz aqui
+     */
+
+    public function getFormularioClinico(){
+        return $this->hasOne(FormularioClinico::class, ['id_atendimento' => 'id']);
+    }
+
+    //traducao = a consulta está a decorrer: ja começou e ainda n acabou
+    /*
+     * aqui é a regra que decide quando o médico pode mexer nos dados clínicos,
+     * basicamente antes de iniciar o utente ainda não chegou e depois de concluir já não se altera nada
+     */
+
+    public function isEmCurso(){
+        //ainda não começou (o utente ainda não chegou à sala)
+        if($this->data_hora_inicio === null){
+            return false;
+        }
+
+        //já acabou (o atendimento foi concluído)
+        if($this->data_hora_fim !== null){
+            return false;
+        }
+
+        //já começou e ainda não acabou: está a decorrer
+        return true;
+    }
+
+    /*
+     * aqui devolve o formulário deste atendimento, basicamente se ainda não foi preenchido devolve um novo (ainda não gravado) ja ligado a este atendimento
+     */
+
+    public function formulario(){
+        $formulario = $this->formularioClinico;
+        if($formulario === null){
+            $formulario = new FormularioClinico();
+            $formulario->id_atendimento = $this->id;
+        }
+        return $formulario;
+    }
 }

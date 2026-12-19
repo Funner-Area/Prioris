@@ -73,6 +73,17 @@ $f = Yii::$app->formatter;
     <p><?= Html::a('Ver as respostas da pré-triagem', ['triagem/ver', 'id' => $triagem->id], ['class' => 'btn btn-outline-secondary btn-sm']) ?></p>
 
     <?php
+        /* aqui a parte clínica (formulário + exames) só aparece depois de o atendimento começar,
+           basicamente antes de "iniciar" o utente ainda não está na sala */
+    ?>
+    <?php if ($atendimento->data_hora_inicio !== null): ?>
+        <?= $this->render('_clinico', [
+            'triagem' => $triagem,
+            'atendimento' => $atendimento,
+        ]) ?>
+    <?php endif; ?>
+
+    <?php
         /*
             a página muda conforme a fase do atendimento:
             1ª fase: foi chamado mas ainda não chegou (data_hora_inicio é null) -> botões "iniciar" e "não compareceu"
