@@ -154,8 +154,16 @@ class SiteController extends Controller
     public function actionSignup()
     {
         $model = new SignupForm();
-        if ($model->load(Yii::$app->request->post()) && $model->signup()) {
-            Yii::$app->session->setFlash('success', 'Thank you for registration. Please check your inbox for verification email.');
+
+        $user = null;
+        if ($model->load(Yii::$app->request->post())) {
+            $user = $model->signup();
+        }
+
+        if ($user !== null){
+            //tradução = depois de criar a conta entra logo, não tem de fazer login outra vez
+            Yii::$app->user->login($user);
+            Yii::$app->session->setFlash('success', 'Conta criada com sucesso.');
             return $this->goHome();
         }
 

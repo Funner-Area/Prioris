@@ -92,13 +92,65 @@ class User extends ActiveRecord implements IdentityInterface
     }
     /* aqui deixamos entrar com o username OU com o email,
     basicamente primeiro procura pelo username e se não encontrar tenta pelo email */
-    public static function findByUsernameOrEmail($login){
+    public static function findByUsernameOuEmail($login){
         $user = static::findOne(['username' => $login, 'status' => self::STATUS_ACTIVE]);
         if($user === null){
             $user = static::findOne(['email' => $login, 'status' => self::STATUS_ACTIVE]);
         }
         return $user;
     }
+
+    //o perfil (nome, telefone, nº utente etc...)
+    public function getPerfil(){
+        return $this->hasOne(userprofile::class, ['user_id' => 'id']);
+    }
+
+    public function getRole(){
+        $roles = array_keys(Yii::$app->authManager->getRolesByUser($this->id));
+        if(count($roles)  === 0){
+            return null;
+        }
+        return $roles[0];
+    }
+
+    /*
+    bloqueio depois de 5 tentativas erradas.
+    as colunas tentativas_falhadas e bloqueado_ate já existem (migration add_bloqueio_columns)
+    */
+
+    const MAX_TENTATIVAS = 5;
+    const MINUTOS_BLOQUEIO = 15;
+
+    public function estaBloqueado(){
+        if($this->bloqueado_ate === null){
+            return false;
+        }
+        //trad: está bloqueado se a hora do desbloqueio ainda não chegou
+        return strtotime($this->bloqueado_ate) > time();
+    }
+
+    /* aqui soma uma tentativa errada, basicamente à 5ª fica bloqueado durante 15 minutos
+    e o contador volta a 0 para quando o bloqueio acabar */
+
+    public function registarFalha(){
+        $this->tentativas_falhadas++;
+
+        if($this->tentativas_falhadas >= self::MAX_TENTATIVAS){
+            $this->bloqueado_ate = date('Y-m-d H:i:s', time() + self::MINUTOS_BLOQUEIO  * 60);
+            $this->tentativas_falhadas = 0;
+        }
+
+        $this->save(false);
+    }
+
+    //acertou na palavra-passe: limpa as tentativas
+    public function limparFalhas()
+    {
+        $this->tentativas_falhadas = 0;
+        $this->bloqueado_ate = null;
+        $this->save(false);
+    }
+
 
     /**
      * Finds user by username

@@ -14,7 +14,7 @@ class LoginForm extends Model
     public $password;
     public $rememberMe = true;
 
-    private $_user;
+    private $_user; //o utilizador encontrado (fica guardado para não ir à bd duas vezes)
 
 
     /**
@@ -32,21 +32,54 @@ class LoginForm extends Model
         ];
     }
 
-    /**
-     * Validates the password.
-     * This method serves as the inline validation for password.
-     *
-     * @param string $attribute the attribute currently being validated
-     * @param array $params the additional name-value pairs given in the rule
+    public function attributeLabels()
+    {
+        return [
+            'username' => 'Username ou email',
+            'password' => 'Palavra-passe',
+            'rememberMe' => 'Lembrar-me',
+        ];
+    }
+
+    /*
+     * aqui é onde valida a password
+     * basicamente: não existe -> erro; está bloqueado -> erro; errou -> conta mais uma falha; acertou -> limpa as falhas
      */
     public function validatePassword($attribute, $params)
     {
-        if (!$this->hasErrors()) {
-            $user = $this->getUser();
-            if (!$user || !$user->validatePassword($this->password)) {
-                $this->addError($attribute, 'Incorrect username or password.');
-            }
+        //se já houver erros (ex: campos vazios) nem vale a pena continuar
+        if ($this->hasErrors()) {
+            return;
         }
+
+        $user = $this->getUser();
+        if ($user === null) {
+            $this->addError($attribute, 'Username/email ou palavra-passe errados.');
+            return;
+        }
+
+        if ($user->estaBloqueado()) {
+            $this->addError($attribute, 'Conta bloqueada por demasiadas tentativas. Tente daqui a ' . User::MINUTOS_BLOQUEIO . ' minutos.');
+            return;
+        }
+
+        if (!$user->validatePassword($this->password)) {
+            $user->registarFalha();
+            $this->addError($attribute, 'Username/email ou palavra-passe errados.');
+            return;
+        }
+
+        //chegou aqui: acertou na palavra-passe
+        $user->limparFalhas();
+    }
+
+    //passa a ser public (era protected) para a API conseguir ir buscar o utilizador depois de validar
+    public function getUser()
+    {
+        if ($this->_user === null) {
+            $this->_user = User::findByUsernameOuEmail($this->username);
+        }
+        return $this->_user;
     }
 
     /**
@@ -56,24 +89,16 @@ class LoginForm extends Model
      */
     public function login()
     {
-        if ($this->validate()) {
-            return Yii::$app->user->login($this->getUser(), $this->rememberMe ? 3600 * 24 * 30 : 0);
+        if (!$this->validate()) {
+            return false;
         }
 
-        return false;
-    }
-
-    /**
-     * Finds user by [[username]]
-     *
-     * @return User|null
-     */
-    protected function getUser()
-    {
-        if ($this->_user === null) {
-            $this->_user = User::findByUsername($this->username);
+        //tradução = com "lembrar-me" a sessão dura 30 dias, sem ele acaba quando fecha o browser (0)
+        $duracao = 0;
+        if ($this->rememberMe) {
+            $duracao = 3600 * 24 * 30;
         }
 
-        return $this->_user;
+        return Yii::$app->user->login($this->getUser(), $duracao);
     }
 }
