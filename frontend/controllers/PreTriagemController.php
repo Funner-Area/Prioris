@@ -87,7 +87,7 @@ class PreTriagemController extends Controller
         }
 
         //cria a triagem (fica em_curso) e depois manda para a primeira pergunta
-        $triagem = Triagem::iniciar(Yii::$app->user->id, $fluxograma);
+        $triagem = Triagem::iniciar(Yii::$app->user->id, $fluxograma, Yii::$app->request->post('sintomas'));
         if ($triagem === null) {
             Yii::$app->session->setFlash('error', 'Não foi possível iniciar a pré-triagem.');
             return $this->redirect(['index']);

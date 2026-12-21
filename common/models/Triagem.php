@@ -337,11 +337,12 @@ class Triagem extends \yii\db\ActiveRecord
         */
     }
 
-    public static function iniciar($idUtente, Fluxograma $fluxograma){
+    public static function iniciar($idUtente, Fluxograma $fluxograma, $sintomas = null){
         $triagem = new Triagem();
         $triagem->id_utente = $idUtente;
         $triagem->id_fluxograma = $fluxograma->id;
         $triagem->queixa_principal = $fluxograma->nome; //queixa é meio que o fluxograma escolhido
+        $triagem->sintomas  = $sintomas;
         $triagem->estado = self::ESTADO_EM_CURSO;
 
         return $triagem->save() ? $triagem : null;
@@ -473,6 +474,100 @@ class Triagem extends \yii\db\ActiveRecord
         ];
         return $nomes[$this->estado];
     }
+
+    /*
+        PARTE DO UTENTE (o que a web e a API usam)
+    */
+    /* aqui é o que impede um utente de ver a triagem de outro,
+        basicamente se mudar o id no url para o de outra pessoa devolve null */
+
+    public static function doUtente($id, $idUtente){
+        return Triagem::findOne(['id' => $id, 'id_utente' => $idUtente]);
+    }
+    public static function historicoDoUtente($idUtente){
+        return Triagem::find()->where(['id_utente' => $idUtente])->andWhere(['<>', 'estado', self::ESTADO_EM_CURSO])->orderBy(['id' => SORT_DESC]);
+
+    }
+
+    /* aqui a prioridade que se mostra ao utente, basicamente a confirmada pelo médico se já existir, senão a sugerida pelas respostas */
+    public function prioridadeAtual(){
+        if($this->prioridadeConfirmada !== null){
+            return $this->prioridadeConfirmada;
+        }
+        return $this->prioridadeSugerida;
+    }
+
+    public function isPrioridadeConfirmada(){
+        return $this->id_prioridade_confirmada !== null;
+    }
+
+    //quanto tempo passou entre o utente enviar e o médico confirmar (null se ainda não foi confirmada)
+    public function minutosAteTriagem(){
+        if($this->data_submissao === null || $this->data_triagem === null){
+            return null;
+        }
+        return (int) floor((strtotime($this->data_triagem) - strtotime($this->data_submissao)) / 60);
+    }
+
+    /*
+        o resumo de uma triagem num array.
+        basicamente é o que a API vai devolver em JSON para a app (a app não sabe ler objetos do php,
+        por isso juntamos aqui tudo o que ela precisa já calculado)
+    */
+
+    public function resumo(){
+        $dados = [
+            'id' => $this->id,
+            'queixa' => $this->queixa_principal,
+            'sintomas' => $this->sintomas,
+            'estado' => $this->estado,
+            'nome_estado' => $this->nomeEstado(),
+            'risco_grave' => (bool) $this->risco_grave,
+            'prioridade_confirmada' => $this->isPrioridadeConfirmada(),
+            'prioridade' => null,
+            'posicao_fila' => $this->posicaoNaFila(),
+            'minutos_espera' => null,
+            'data_submissao' => $this->data_submissao,
+            'minutos_ate_triagem' => $this->minutosAteTriagem(),
+            'sala' => null,
+        ];
+
+        $prioridade = $this->prioridadeAtual();
+        if($prioridade !== null){
+            $dados['prioridade'] = [
+                'nome' => $prioridade->nome,
+                'cor' => $prioridade->cor,
+                'tempo_alvo_min' => $prioridade->tempo_alvo_min,
+            ];
+        }
+
+        if($this->data_submissao !== null){
+            $dados['minutos_espera'] = $this->minutosEspera();
+        }
+
+        //se já foi chamado, a app mostra a sala para onde ir
+        if($this->atendimento !== null){
+            $dados['sala'] = $this->atendimento->sala->localizacao;
+        }
+        return $dados;
+
+    }
+
+    /* aqui as respostas que o utente deu, pela ordem em que respondeu, basicamente é o "detalhe" da triagem (pai = triagem, filhos = respostas) */
+    public function listaRespostas(){
+        $lista = [];
+        $respostas = RespostaTriagem::find()->where(['id_triagem' => $this->id])->orderBy('id')->all();
+        foreach($respostas as $resposta){
+            $lista[] = [
+                'pergunta' => $resposta->pergunta->texto,
+                'resposta' => $resposta->opcao->texto,
+                'alerta_grave' => (bool) $resposta->opcao->alerta_grave,
+            ];
+        }
+        return $lista;
+    }
+
+
 
     /*
         PARTE DO MEDICO
@@ -648,6 +743,13 @@ class Triagem extends \yii\db\ActiveRecord
     public function chamar($idMedico){
         if($this->estado !== self::ESTADO_EM_ESPERA){
             $this->addError('estado', 'Só dá para chamar utentes que estão na fila.');
+            return false;
+        }
+
+        $temOutro = Atendimento::find()->innerJoin('triagem', 'triagem.id = atendimento.id_triagem')->where(['atendimento.id_medico' => $idMedico, 'triagem.estado' => self::ESTADO_EM_ATENDIMENTO])->exists();
+
+        if($temOutro){
+            $this->addError('estado', 'Já tem um utente em atendimento. Conclua esse primeiro');
             return false;
         }
 
