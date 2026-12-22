@@ -86,6 +86,7 @@ $route = Yii::$app->controller->route;
                         ['label' => 'Home', 'url' => ['/site/index']],
                         ['label' => 'About', 'url' => ['/site/about']],
                         ['label' => 'Contact', 'url' => ['/site/contact']],
+                        ['label' => 'Prioridades', 'url' => ['/site/prioridades']], //a legenda das cores, aparece a toda a gente
                 ];
                 if (Yii::$app->user->isGuest) {
                     $menuItems[] = ['label' => 'Signup', 'url' => ['/site/signup']];
