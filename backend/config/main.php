@@ -65,6 +65,7 @@ return [
                     'pluralize' => false,
                     'extraPatterns' => [
                         'POST login' => 'login',
+                        'POST signup' => 'signup',
                     ],
                 ],
                 ['class' => 'yii\rest\UrlRule', 'controller' => 'api/prioridade'],

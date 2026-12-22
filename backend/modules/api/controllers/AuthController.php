@@ -2,6 +2,8 @@
 
 namespace backend\modules\api\controllers;
 
+use common\models\LoginForm;
+use frontend\models\SignupForm;
 use Yii;
 use yii\rest\Controller;
 use yii\web\UnauthorizedHttpException;
@@ -16,33 +18,41 @@ class AuthController extends Controller
     //POST api/auth/login   body: {"username": "...", "password": "..."}
     public function actionLogin()
     {
-        $username = Yii::$app->request->post('username');
-        $password = Yii::$app->request->post('password');
+        $form = new LoginForm();
+        $form->username = Yii::$app->request->post('username');
+        $form->password = Yii::$app->request->post('password');
 
-        //tradução = procura pelo username e, se não encontrar, pelo email
-        $user = User::findByUsername($username);
+        if(!$form->validate()){
+            throw new UnauthorizedHttpException(implode(' ', $form->getFirstErrors())); //401
+        }
+
+        return $this->dadosSessao($form->getUser());
+    }
+
+    public function actionSignup()
+    {
+        $form = new SignupForm();
+        //tradução = o '' é porque a app manda {"nome": ...} e não {"SignupForm": {"nome": ...}} como o site
+        $form->load(Yii::$app->request->post(), '');
+
+        $user = $form->signup();
         if ($user === null) {
-            $user = User::findOne(['email' => $username, 'status' => User::STATUS_ACTIVE]);
+            Yii::$app->response->statusCode = 422; //dados inválidos
+            return ['errors' => $form->getFirstErrors()];
         }
 
-        if ($user === null || !$user->validatePassword($password)) {
-            throw new UnauthorizedHttpException('Username ou palavra-passe errados.'); //401
-        }
+        Yii::$app->response->statusCode = 201; //criado
+        return $this->dadosSessao($user);
+    }
 
-        /* aqui vamos buscar o role (utente, medico ou admin),
-           basicamente a app precisa dele para saber que menu mostrar */
-        $roles = array_keys(Yii::$app->authManager->getRolesByUser($user->id));
-        $role = null;
-        if (count($roles) > 0) {
-            $role = $roles[0];
-        }
 
-        //o token é o auth_key, a app guarda-o nas SharedPreferences e manda-o em todos os pedidos
+    protected function dadosSessao($user)
+    {
         return [
             'token' => $user->auth_key,
             'id' => $user->id,
             'username' => $user->username,
-            'role' => $role,
+            'role' => $user->getRole(),
         ];
     }
 }
