@@ -11,6 +11,7 @@ use yii\web\Controller;
 use yii\filters\VerbFilter;
 use yii\filters\AccessControl;
 use common\models\LoginForm;
+use common\models\Prioridade;
 use frontend\models\PasswordResetRequestForm;
 use frontend\models\ResetPasswordForm;
 use frontend\models\SignupForm;
@@ -76,6 +77,14 @@ class SiteController extends Controller
     public function actionIndex()
     {
         return $this->render('index');
+    }
+
+    //a legenda das cores, é pública (não precisa de login)
+    public function actionPrioridades()
+    {
+        return $this->render('prioridades', [
+            'prioridades' => Prioridade::ativas(),
+        ]);
     }
 
     /**

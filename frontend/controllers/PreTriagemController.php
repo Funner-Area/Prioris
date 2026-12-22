@@ -11,6 +11,9 @@ use common\models\Triagem;
 use common\models\Fluxograma;
 use common\models\OpcaoResposta;
 use common\models\RespostaTriagem;
+use yii\data\ActiveDataProvider;
+
+
 
 class PreTriagemController extends Controller
 {
@@ -28,7 +31,7 @@ class PreTriagemController extends Controller
                     ],
                     [
                         'allow' => true,
-                        'actions' => ['resultado'],
+                        'actions' => ['resultado', 'historico', 'detalhe'],
                         'roles' => ['viewPreTriagem'],
                     ],
                     [
@@ -94,6 +97,35 @@ class PreTriagemController extends Controller
         }
 
         return $this->redirect(['pergunta', 'id' => $triagem->id]);
+    }
+
+    //a lista das triagens antigas do utente
+    public function actionHistorico(){
+        $dataProvider = new ActiveDataProvider([
+            'query' => Triagem::historicoDoUtente(Yii::$app->user->id),
+            'pagination' => ['pageSize' => 10],
+        ]);
+
+        return $this->render('historico', [
+            'dataProvider' => $dataProvider,
+        ]);
+    }
+
+    public function actionDetalhe($id){
+        $triagem = Triagem::doUtente($id, Yii::$app->user->id);
+
+        //tradução = se não existir ou não for dele, dá 404 (não dizemos que existe de outra pessoa)
+        if ($triagem === null) {
+            throw new NotFoundHttpException('Triagem não encontrada.');
+        }
+
+        return $this->render('detalhe', [
+            'triagem' => $triagem,
+            'resumo' => $triagem->resumo(),
+            'respostas' => $triagem->listaRespostas(),
+        ]);
+
+
     }
 
     public function actionPergunta($id)

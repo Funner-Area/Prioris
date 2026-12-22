@@ -63,4 +63,10 @@ class Prioridade extends \yii\db\ActiveRecord
         ];
     }
 
+    /* aqui são as prioridades ativas, da mais urgente para a menos urgente,
+       basicamente as desativadas pelo admin não aparecem */
+    public static function ativas(){
+        return Prioridade::find()->where(['ativa' => 1])->orderBy('nivel')->all();
+    }
+
 }

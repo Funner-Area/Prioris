@@ -31,8 +31,6 @@ $this->title = 'Fila de Atendimento'
     </div>
 
 
-    <?= $this->render('_mensagens') ?>
-        <!-- tradução = mostra as mensagens do setFlash (ex: "Prioridade guardada.") -->
 
     <?= GridView::widget([
         'dataProvider' => $dataProvider,

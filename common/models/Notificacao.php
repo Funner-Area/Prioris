@@ -154,4 +154,34 @@ class Notificacao extends \yii\db\ActiveRecord
     {
         $this->tipo = self::TIPO_CHAMADA;
     }
+
+    //tradução = as notificações deste utente, as mais recentes primeiro (devolve a query)
+    public static function doUtente($idUtente){
+        return Notificacao::find()->where(['id_utente' => $idUtente])->orderBy(['data_criacao' => SORT_DESC]);
+    }
+
+    //traducao = quantas notificacoes deste utente ainda nao foram lidas
+    public static function porLer($idUtente){
+        return Notificacao::find()->where(['id_utente' => $idUtente, 'data_leitura' => null])->count();
+    }
+
+    /* aqui a notificação está lida se tiver data de leitura, basicamente usamos a data em vez de um true/false, assim também sabemos QUANDO foi lida */
+    public function isLida(){
+        return $this->data_leitura !== null;
+    }
+
+    public function marcarLida(){
+        if($this->isLida()){
+            return true;
+        }
+        $this->data_leitura = date('Y-m-d H:i:s');
+        return $this->save(false);
+    }
+
+    /* aqui marca todas as do utente como lidas de uma vez, basicamente o updateAll faz um único UPDATE na bd em vez de um save() por cada uma */
+    public static function marcarTodasLidas($idUtente){
+        return Notificacao::updateAll(['data_leitura' => date('Y-m-d H:i:s')], ['id_utente' => $idUtente, 'data_leitura' => null]);
+    }
+
+
 }

@@ -13,8 +13,10 @@ class PerfilController extends Controller{
             'access' => [
                 'class' => AccessControl::class,
                 'rules' => [
-                    'allow' => true,
-                    'roles' => ['updatePerfil'], //utente, medico tem essa permissao;
+                    [
+                        'allow' => true,
+                        'roles' => ['updatePerfil'], //utente, medico tem essa permissao;
+                    ],
                 ],
             ],
         ];

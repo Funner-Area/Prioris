@@ -92,9 +92,18 @@ $route = Yii::$app->controller->route;
                 } else {
                     if(Yii::$app->user->can('utente')){
                         $menuItems[] = ['label' => 'Nova triagem', 'url' => ['/pre-triagem/index']];
-                        $menuItems[] = ['label' => 'O meu histórico', 'url' => '#'];
-                        $menuItems[] = ['label' => 'Notificações', 'url' => '#'];
-                        $menuItems[] = ['label' => 'Meu Perfil', 'url' => '#'];
+                        $menuItems[] = ['label' => 'O meu histórico', 'url' => ['/pre-triagem/historico']];
+
+                        /* aqui é o contador das notificações, basicamente se houver por ler mostra o número num círculo vermelho ao lado */
+                        $porLer = \common\models\Notificacao::porLer(Yii::$app->user->id);
+                        $label = 'Notificações';
+                        if ($porLer > 0) {
+                            $label = $label . ' <span class="badge bg-danger">' . $porLer . '</span>';
+                        }
+                        //tradução = o encode false deixa passar o html do <span>, senão aparecia escrito como texto
+                        $menuItems[] = ['label' => $label, 'url' => ['/notificacao/index'], 'encode' => false];
+
+                        $menuItems[] = ['label' => 'Meu Perfil', 'url' => ['/perfil/index']];
                     }
                     if(Yii::$app->user->can('medico')){
                         $menuItems[] = ['label' => 'Pré-triagens por confirmar', 'url' => ['/triagem/por-confirmar']];
