@@ -68,7 +68,55 @@ return [
                         'POST signup' => 'signup',
                     ],
                 ],
-                ['class' => 'yii\rest\UrlRule', 'controller' => 'api/prioridade'],
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => 'api/prioridade'
+                ],
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => 'api/perfil',
+                    'pluralize' => false,
+                    'extraPatterns' => [
+                        'GET' => 'view',
+                        'PUT' => 'update',
+                    ],
+                ],
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => 'api/fluxograma',
+                    'extraPatterns' => [
+                        'GET {id}/perguntas' => 'perguntas',
+                    ],
+                ],
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => 'api/sala',
+                ],
+                //tradução = no url fica "triagens" (o yii sozinho punha só um s: "triagems")
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => ['api/triagens' => 'api/triagem'],
+                    'extraPatterns' => [
+                        'POST iniciar' => 'iniciar',
+                        'GET ativa' => 'ativa',
+                        'GET historico' => 'historico',
+                        'GET por-confirmar' => 'por-confirmar',
+                        'GET fila' => 'fila',
+                        'GET {id}/pergunta' => 'pergunta',
+                        'POST {id}/responder' => 'responder',
+                        'POST {id}/cancelar' => 'cancelar',
+                        'GET {id}/situacao' => 'situacao',
+                        'GET {id}/respostas' => 'respostas',
+                    ],
+                ],
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => ['api/notificacoes' => 'api/notificacao'],
+                    'extraPatterns' => [
+                        'PUT {id}/lida' => 'lida',
+                    ],
+                ],
+
             ],
         ],
 

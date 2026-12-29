@@ -159,7 +159,6 @@ class FluxogramaController extends Controller
         if (($model = Fluxograma::findOne(['id' => $id])) !== null) {
             return $model;
         }
-
         throw new NotFoundHttpException('The requested page does not exist.');
     }
 }

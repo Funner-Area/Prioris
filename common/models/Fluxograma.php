@@ -35,6 +35,7 @@ class Fluxograma extends \yii\db\ActiveRecord
         return [
             [['descricao'], 'default', 'value' => null],
             [['ativo'], 'default', 'value' => 1],
+            [['data_criacao'], 'default', 'value' => date('Y-m-d H:i:s')],
             [['nome', 'data_criacao'], 'required'],
             [['descricao'], 'string'],
             [['ativo'], 'integer'],
