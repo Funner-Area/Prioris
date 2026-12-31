@@ -102,7 +102,7 @@ class User extends ActiveRecord implements IdentityInterface
 
     //o perfil (nome, telefone, nº utente etc...)
     public function getPerfil(){
-        return $this->hasOne(userprofile::class, ['user_id' => 'id']);
+        return $this->hasOne(UserProfile::class, ['user_id' => 'id']);
     }
 
     public function getRole(){

@@ -3,6 +3,8 @@
 namespace common\models;
 
 use Yii;
+use common\mosquitto\Mosquitto;
+
 
 /**
  * This is the model class for table "notificacao".
@@ -183,5 +185,26 @@ class Notificacao extends \yii\db\ActiveRecord
         return Notificacao::updateAll(['data_leitura' => date('Y-m-d H:i:s')], ['id_utente' => $idUtente, 'data_leitura' => null]);
     }
 
+    /*
+     * yii chama sozinho a segyur a cada save() (é o evento que demos na aula de messaging)
+     * basicamente quando se cria uma notificacao, avisa no canal desse utente que há uma nova.
+     * na mensagem n vai texto: quem quiser ler tem de pedir a API, com o token
+     */
+    public function afterSave($insert, $changedAttributes){
+        parent::afterSave($insert, $changedAttributes);
+
+        //trad: se não é uma notificação nova(ex: só foi marcada como lida) não avisa a ninguem
+        if(!$insert){
+            return;
+        }
+
+        $myObj = new \stdClass();
+        $myObj->id = $this->id;
+        $myObj->tipo = $this->tipo;
+        $myObj->titulo = $this->titulo;
+        $myJSON = json_encode($myObj);
+
+        Mosquitto::FazPublishNoMosquitto('prioris/utente/' . $this->id_utente, $myJSON);
+    }
 
 }
